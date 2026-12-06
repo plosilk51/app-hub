@@ -1,0 +1,162 @@
+/* Shared UI kit. Class prefix: ui-. Uses design tokens only. */
+
+/* Buttons */
+.ui-btn {
+  min-height: var(--touch);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  transition: transform var(--feedback-ms) ease, opacity var(--feedback-ms) ease;
+}
+.ui-btn:active { transform: scale(0.98); }
+.ui-btn:disabled { opacity: 0.45; cursor: default; }
+.ui-btn--block { width: 100%; }
+.ui-btn--primary { background: var(--color-accent); color: #fff; }
+.ui-btn--secondary { background: var(--color-surface); border-color: var(--color-border); }
+.ui-btn--ghost { background: transparent; color: var(--color-text-secondary); }
+.ui-btn--dark { background: var(--color-text); color: var(--color-bg); }
+
+.ui-iconbtn {
+  width: var(--touch);
+  height: var(--touch);
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+.ui-iconbtn:active { background: var(--color-surface-muted); }
+
+/* Card */
+.ui-card { border-radius: var(--radius-lg); border: 1px solid var(--color-border); }
+.ui-card--padded { padding: var(--space-4); }
+.ui-card--surface { background: var(--color-surface); }
+.ui-card--muted { background: var(--color-surface-muted); border-color: transparent; }
+.ui-card--dark { background: var(--color-text); color: var(--color-bg); border-color: transparent; }
+
+/* Stat tile */
+.ui-stat {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  min-width: 0;
+}
+.ui-stat__label { font-size: 12px; color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ui-stat__value { font-size: 24px; font-weight: 600; line-height: 1.2; margin-top: 2px; }
+.ui-stat__hint { font-size: 12px; color: var(--color-text-secondary); }
+
+/* Segmented control */
+.ui-seg {
+  display: flex;
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+  gap: 3px;
+}
+.ui-seg__opt {
+  flex: 1;
+  min-height: 42px;
+  border: none;
+  border-radius: 11px;
+  background: transparent;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.ui-seg__opt.is-active { background: var(--color-surface); color: var(--color-text); box-shadow: 0 1px 2px rgb(20 20 19 / 0.08); }
+.ui-seg__opt:disabled { opacity: 0.45; }
+
+/* Switch */
+.ui-switch { display: flex; align-items: center; justify-content: space-between; min-height: var(--touch); cursor: pointer; }
+.ui-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.ui-switch__track { width: 48px; height: 28px; border-radius: 14px; background: var(--color-border); position: relative; transition: background var(--feedback-ms); flex: none; }
+.ui-switch__track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.2); transition: transform var(--feedback-ms); }
+.ui-switch input:checked + .ui-switch__track { background: var(--color-success); }
+.ui-switch input:checked + .ui-switch__track::after { transform: translateX(20px); }
+.ui-switch input:focus-visible + .ui-switch__track { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+/* Meter */
+.ui-meter { height: 6px; border-radius: 3px; background: var(--color-surface-muted); overflow: hidden; }
+.ui-meter__fill { height: 100%; background: var(--color-success); border-radius: 3px; }
+
+/* Timer bar */
+.ui-timer { height: 4px; border-radius: 2px; background: var(--color-surface-muted); overflow: hidden; }
+.ui-timer__fill { height: 100%; width: 100%; background: var(--color-text-secondary); transform-origin: left center; will-change: transform; }
+.ui-timer__fill.is-low { background: var(--color-accent); }
+
+/* Combo badge */
+.ui-combo {
+  min-width: 56px;
+  height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: 18px;
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  display: inline-grid;
+  place-items: center;
+  font-weight: 600;
+  font-size: 18px;
+  transition: background var(--feedback-ms), color var(--feedback-ms);
+}
+.ui-combo.is-hot { background: var(--color-accent); color: #fff; }
+
+/* Keypad */
+.ui-keypad { display: grid; gap: var(--space-2); user-select: none; -webkit-user-select: none; }
+.ui-keypad__row { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+.ui-key {
+  height: 60px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 500;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 60ms;
+}
+.ui-key:active { background: var(--color-surface-muted); }
+.ui-key--fn { background: var(--color-surface-muted); border-color: transparent; }
+.ui-key--enter { background: var(--color-text); color: var(--color-bg); border-color: transparent; }
+.ui-key--enter:active { background: #2e2d2a; }
+.ui-key:disabled { opacity: 0.4; }
+@media (max-height: 700px) { .ui-key { height: 52px; } }
+
+/* Screen */
+.ui-screen {
+  min-height: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--safe-top);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+  max-width: 560px;
+  margin: 0 auto;
+}
+.ui-screen__header {
+  display: grid;
+  grid-template-columns: var(--touch) 1fr var(--touch);
+  align-items: center;
+  padding: var(--space-2) var(--space-2) 0;
+  min-height: 56px;
+  flex: none;
+}
+.ui-screen__side { display: flex; }
+.ui-screen__side--right { justify-content: flex-end; }
+.ui-screen__title { text-align: center; font-weight: 600; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ui-screen__body { flex: 1; overflow-y: auto; padding: var(--space-4) var(--space-5); -webkit-overflow-scrolling: touch; }
+.ui-screen__body.is-bleed { padding-left: 0; padding-right: 0; }
+.ui-screen__footer { flex: none; padding: var(--space-3) var(--space-4) calc(var(--space-3) + var(--safe-bottom)); }
+.ui-screen__body:last-child { padding-bottom: calc(var(--space-6) + var(--safe-bottom)); }
