@@ -26,6 +26,7 @@
 }
 .mm-range + .mm-range { border-top: 1px solid var(--color-border); }
 .mm-range.is-active { background: var(--color-surface-muted); }
+.mm-range.is-active .ui-meter { background: var(--color-border); }
 .mm-range__label { font-size: 18px; font-weight: 600; }
 .mm-range.is-active .mm-range__label::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); margin-right: 6px; vertical-align: middle; }
 .mm-range__pct { text-align: right; color: var(--color-text-secondary); font-size: 15px; }
@@ -48,7 +49,8 @@
 .mm-game__top .ui-combo { justify-self: end; }
 .mm-timer { display: grid; grid-template-columns: 1fr 44px; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-5); }
 .mm-timer__text { font-size: 13px; text-align: right; }
-.mm-game__stage { flex: 1; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; padding: var(--space-2) var(--space-5); }
+.mm-game__stage { flex: 1; overflow-y: auto; display: flex; flex-direction: column; padding: var(--space-2) var(--space-5); }
+.mm-game__stage > * { margin: auto 0; } /* centered when it fits, scrolls from the top when it doesn't */
 .mm-game__pad { padding: var(--space-2) var(--space-4) calc(var(--space-3) + var(--safe-bottom)); }
 
 .mm-ask { text-align: center; }
@@ -66,8 +68,9 @@
 
 .mm-miss { display: flex; flex-direction: column; gap: var(--space-3); }
 .mm-miss__title { font-size: 22px; color: var(--color-accent); }
-.mm-miss__problem { font-size: 40px; font-weight: 600; }
-.mm-miss__answers { display: flex; gap: var(--space-5); align-items: center; font-size: 26px; }
+.mm-miss__line { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+.mm-miss__problem { font-size: 36px; font-weight: 600; }
+.mm-miss__answers { display: flex; gap: var(--space-4); align-items: center; font-size: 26px; }
 .mm-miss__mine { display: inline-flex; align-items: center; gap: 6px; color: var(--color-accent); }
 .mm-miss__mine s { text-decoration-thickness: 2px; }
 .mm-miss__right { display: inline-flex; align-items: center; gap: 6px; color: var(--color-success); font-weight: 600; }

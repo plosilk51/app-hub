@@ -129,21 +129,23 @@ export function GameScreen({ config, onQuit, onDone }: Props) {
         {miss && fastWay ? (
           <div className="mm-miss" role="status">
             <div className="mm-miss__title serif">Not quite{miss.timedOut ? ' · time’s up' : ''}</div>
-            <div className="mm-miss__problem num">
-              {miss.problem.a} × {miss.problem.b}
-            </div>
-            <div className="mm-miss__answers">
-              <span className="mm-miss__mine num">
-                <CrossIcon size={18} />
-                {miss.answer === null ? <span className="muted">no answer</span> : <s>{miss.answer}</s>}
-              </span>
-              <span className="mm-miss__right num">
-                <CheckIcon size={20} />
-                {miss.problem.answer}
-              </span>
+            <div className="mm-miss__line">
+              <div className="mm-miss__problem num">
+                {miss.problem.a} × {miss.problem.b}
+              </div>
+              <div className="mm-miss__answers">
+                <span className="mm-miss__mine num" aria-label="Your answer">
+                  <CrossIcon size={18} />
+                  {miss.answer === null ? <span className="muted">no answer</span> : <s>{miss.answer}</s>}
+                </span>
+                <span className="mm-miss__right num" aria-label="Correct answer">
+                  <CheckIcon size={20} />
+                  {miss.problem.answer}
+                </span>
+              </div>
             </div>
             <FastWayCard way={fastWay} />
-            <p className="mm-miss__note muted">This one will come back in your weak spots. Press Enter for the next problem.</p>
+            <p className="mm-miss__note muted">This one will come back in your weak spots. Enter for next.</p>
           </div>
         ) : (
           <div className="mm-ask">
