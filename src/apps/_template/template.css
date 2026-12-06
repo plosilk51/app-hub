@@ -1,0 +1,2 @@
+/* Prefix every class with a short app prefix so styles never collide with other apps. */
+.tpl-body { display: grid; gap: var(--space-4); }
