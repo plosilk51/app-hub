@@ -2,19 +2,11 @@ import { useMemo } from 'react';
 import { useStorage } from '../../../core/storage';
 import { Button, IconButton, Meter, SegmentedControl, Screen, StatTile } from '../../../core/ui';
 import type { GameConfig } from '../App';
-import { latestByCell } from '../logic/history';
-import { mastery } from '../logic/mastery';
-import { MUL_RANGES } from '../logic/ranges';
+import { ENGINES, MODES, rangeDef } from '../logic/modes';
+import { masteryOf } from '../logic/modes/pool';
 import { bestCombo, dailyStreak, formatSeconds, medianToday } from '../logic/stats';
 import type { Mode } from '../logic/types';
 import { capFor, storage } from '../storage';
-
-const MODES: { mode: Mode; symbol: string; label: string; ready: boolean }[] = [
-  { mode: 'mul', symbol: '×', label: 'Multiply', ready: true },
-  { mode: 'pct', symbol: '%', label: 'Percent', ready: false },
-  { mode: 'div', symbol: '÷', label: 'Divide', ready: false },
-  { mode: 'sq', symbol: 'x²', label: 'Squares', ready: false },
-];
 
 interface Props {
   onExit: () => void;
@@ -26,18 +18,22 @@ interface Props {
 export function HomeScreen({ onExit, onStart, onCaps, onStats }: Props) {
   const { data, update } = useStorage(storage);
   const { attempts, prefs } = data;
+  const engine = ENGINES[prefs.mode];
+  const rangeId = rangeDef(prefs.mode, prefs.rangeByMode[prefs.mode]).id;
 
-  const stats = useMemo(() => {
-    const latest = latestByCell(attempts);
-    return {
+  const stats = useMemo(
+    () => ({
       median: medianToday(attempts),
       combo: bestCombo(attempts),
       streak: dailyStreak(attempts),
-      mastery: Object.fromEntries(MUL_RANGES.map((r) => [r.id, mastery(r, attempts, capFor(prefs, r.id), latest)])),
-    };
-  }, [attempts, prefs]);
+      mastery: Object.fromEntries(engine.ranges.map((r) => [r.id, masteryOf(engine.pool(r.id), attempts, capFor(prefs, r.capKey))])),
+    }),
+    [attempts, prefs, engine],
+  );
 
   const setPrefs = (patch: Partial<typeof prefs>) => void update((d) => ({ ...d, prefs: { ...d.prefs, ...patch } }));
+  const setMode = (mode: Mode) => setPrefs({ mode });
+  const setRange = (id: string) => setPrefs({ rangeByMode: { ...prefs.rangeByMode, [prefs.mode]: id } });
 
   return (
     <Screen
@@ -52,7 +48,7 @@ export function HomeScreen({ onExit, onStart, onCaps, onStats }: Props) {
         </IconButton>
       }
       footer={
-        <Button block onClick={() => onStart({ mode: 'mul', rangeId: prefs.rangeId, timed: prefs.timed })}>
+        <Button block onClick={() => onStart({ mode: prefs.mode, rangeId, timed: prefs.timed })}>
           Start · 20 problems
         </Button>
       }
@@ -67,33 +63,25 @@ export function HomeScreen({ onExit, onStart, onCaps, onStats }: Props) {
         <div className="mm-modes" role="radiogroup" aria-label="Mode">
           {MODES.map((m) => (
             <button
-              key={m.mode}
+              key={m}
               type="button"
               role="radio"
-              aria-checked={prefs.mode === m.mode}
-              disabled={!m.ready}
-              className={`mm-mode ${prefs.mode === m.mode ? 'is-active' : ''}`}
-              onClick={() => setPrefs({ mode: m.mode })}
+              aria-checked={prefs.mode === m}
+              className={`mm-mode ${prefs.mode === m ? 'is-active' : ''}`}
+              onClick={() => setMode(m)}
             >
-              <span className="mm-mode__sym num">{m.symbol}</span>
-              <span className="mm-mode__label">{m.ready ? m.label : 'Soon'}</span>
+              <span className="mm-mode__sym num">{ENGINES[m].symbol}</span>
+              <span className="mm-mode__label">{ENGINES[m].label}</span>
             </button>
           ))}
         </div>
 
         <div className="mm-ranges" role="radiogroup" aria-label="Range">
-          {MUL_RANGES.map((r) => {
+          {engine.ranges.map((r) => {
             const pct = Math.round(stats.mastery[r.id]! * 100);
-            const active = prefs.rangeId === r.id;
+            const active = rangeId === r.id;
             return (
-              <button
-                key={r.id}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                className={`mm-range ${active ? 'is-active' : ''}`}
-                onClick={() => setPrefs({ rangeId: r.id })}
-              >
+              <button key={r.id} type="button" role="radio" aria-checked={active} className={`mm-range ${active ? 'is-active' : ''}`} onClick={() => setRange(r.id)}>
                 <span className="mm-range__label num">{r.label}</span>
                 <span className="mm-range__meter">
                   <Meter value={pct / 100} label={`${r.label} mastery`} />
@@ -114,7 +102,7 @@ export function HomeScreen({ onExit, onStart, onCaps, onStats }: Props) {
           ]}
         />
         <button type="button" className="mm-link" onClick={onCaps}>
-          Time limits · {formatSeconds(capFor(prefs, prefs.rangeId))} for {MUL_RANGES.find((r) => r.id === prefs.rangeId)?.label}
+          Time limits · {formatSeconds(capFor(prefs, rangeDef(prefs.mode, rangeId).capKey))} per problem
         </button>
       </div>
     </Screen>

@@ -18,7 +18,7 @@ export function CapsScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <Screen onBack={onBack} title="Time limits">
-      <p className="muted mm-p">Time allowed per problem in Timed mode. Slower answers also count as weak spots.</p>
+      <p className="muted mm-p">Time allowed per problem in Timed mode. Slower answers also count as weak spots. Divide uses the multiply limits of the same range.</p>
       <Card padded={false}>
         {ROWS.map((r) => {
           const ms = capFor(data.prefs, r.key);

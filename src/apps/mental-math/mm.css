@@ -21,7 +21,7 @@
 
 .mm-ranges { display: flex; flex-direction: column; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
 .mm-range {
-  display: grid; grid-template-columns: 72px 1fr 48px; align-items: center; gap: var(--space-3);
+  display: grid; grid-template-columns: minmax(72px, max-content) 1fr 48px; align-items: center; gap: var(--space-3);
   min-height: 56px; padding: 0 var(--space-4); border: none; background: transparent; text-align: left; cursor: pointer;
 }
 .mm-range + .mm-range { border-top: 1px solid var(--color-border); }
@@ -124,3 +124,8 @@
 .mm-trend__dot.is-active { fill: var(--color-text); }
 .mm-heat__block { background: var(--color-surface-muted); display: grid; place-items: center; overflow: hidden; }
 .mm-heat__fill { display: block; border-radius: 3px; }
+.mm-ask__problem.is-long { font-size: 34px; letter-spacing: -0.01em; }
+.mm-miss__problem.is-long { font-size: 26px; }
+.mm-ask__exact { margin-top: var(--space-3); font-size: 14px; display: inline-flex; gap: 4px; align-items: center; }
+.mm-ask__exact svg { color: var(--color-success); }
+.mm-next { height: 64px; font-size: 18px; }

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useHost } from '../../core/app';
 import { useStorage } from '../../core/storage';
-import { getRange } from './logic/ranges';
+import { ENGINES, MODES, rangeDef } from './logic/modes';
+import type { Mode } from './logic/types';
 import { CapsScreen } from './screens/CapsScreen';
 import { GameScreen } from './screens/GameScreen';
 import { HomeScreen } from './screens/HomeScreen';
@@ -11,7 +12,7 @@ import { storage } from './storage';
 import './mm.css';
 
 export interface GameConfig {
-  mode: 'mul';
+  mode: Mode;
   rangeId: string;
   timed: boolean;
 }
@@ -25,7 +26,7 @@ type View =
 
 function isConfig(x: unknown): x is GameConfig {
   const c = x as Partial<GameConfig> | null;
-  return !!c && c.mode === 'mul' && typeof c.rangeId === 'string' && typeof c.timed === 'boolean';
+  return !!c && MODES.includes(c.mode as Mode) && typeof c.rangeId === 'string' && typeof c.timed === 'boolean';
 }
 
 export default function MentalMathApp() {
@@ -37,7 +38,7 @@ export default function MentalMathApp() {
   );
 
   const start = (config: GameConfig) => {
-    const label = `Multiply · ${getRange(config.rangeId).label} · ${config.timed ? 'Timed' : 'Untimed'}`;
+    const label = `${ENGINES[config.mode].label} · ${rangeDef(config.mode, config.rangeId).label} · ${config.timed ? 'Timed' : 'Untimed'}`;
     host.setResumePoint(label, config);
     setView({ name: 'game', config, key: Date.now() });
   };

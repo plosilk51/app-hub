@@ -105,16 +105,27 @@ safe-area aware (`--safe-top/bottom/left/right`; `Screen` handles it).
 
 ## Mental Math notes
 
-- Data: one log of attempts `{ mode, a, b, answer, correct, timeMs, timed, date, range, session }`; all stats
-  are derived from it (`logic/`). `range` and `session` were added to the spec's fields so per-range medians and
-  per-session combos can be derived.
-- Ranges (`logic/ranges.ts`): 10×10 = 2–10 × 2–10, 12×12 = 2–12 × 2–12, 10×50 = 2–10 × 2–50,
-  10×99 = 2–10 × 2–99, 99×99 = 11–99 × 11–99. Cells are unordered pairs (7×8 = 8×7).
-- Selection (`logic/selection.ts`): 70% random / 20% weak spots / 10% never-seen per problem, falling back to random.
-- Fast way (`logic/fastWay.ts`): rule order from the spec, plus a "×10" rule first; difference of squares only
-  when ≤ 5 from a multiple of 10. Tests check every product 2..99 × 2..99.
-- Stats (`screens/StatsScreen.tsx`, `logic/heatmap.ts`, `logic/trend.ts`): 2–99 heatmap. A cell's cap is the cap
-  of the smallest range containing it; color = median correct time ÷ cap in 5 one-hue green buckets
+- Data (`storage.ts`, schemaVersion 2): one chronological log of attempts
+  `{ mode, a, b, variant?, answer, correct, timeMs, timed, date, range, session }` plus prefs
+  `{ mode, rangeByMode, timed, caps }`. All stats are derived from the log. `range`, `session` and `variant` were
+  added to the spec's fields. v1→v2 moved `prefs.rangeId` into `prefs.rangeByMode` (tested in `storage.test.ts`).
+- Modes live in `logic/modes/`: one `ModeEngine` per mode (`index.ts`: prompt, expected answer, isCorrect,
+  fastWay, keypad keys, ranges) and one `Pool` per range (`pool.ts`). Selection (70% random / 20% weak / 10%
+  never-seen), weak spots and mastery are generic over pools. To add a mode: write a pool + engine, add it to
+  `ENGINES`/`MODES`, add tests.
+- Ranges: multiply/divide 10×10 = 2–10 × 2–10, 12×12 = 2–12², 10×50 = 2–10 × 2–50, 10×99 = 2–10 × 2–99,
+  99×99 = 11–99 × 11–99 (cells are unordered pairs, 7×8 = 8×7). Divide = (a·b) ÷ a with the same cells and caps
+  as multiply. Squares 11²–99². Percent: Mixed + one range per type (of / what / change / reverse).
+- Correctness: exact for ×, ÷, x². Percent accepts ±0.5% of the exact value for values (of, reverse) and
+  ±0.5 percentage points for answers that are percentages (what, change); the exact value is shown.
+- Mastery: grid modes = share of cells whose latest attempt is right within the cap. Percent (no finite grid) =
+  share of the last 20 answers of that type right within the cap.
+- Fast way: multiply (`logic/fastWay.ts`) uses the spec's rule order plus a "×10" rule first; difference of
+  squares only when ≤ 5 from a multiple of 10. Squares: ending in 5 / near 100 / up–down. Divide: chunk out tens.
+  Percent: fractions (12.5% = 1/8…), swap x% of y = y% of x, build from 10%/5%/1%. Tests check every
+  product/square/quotient up to 99 and thousands of random percent problems.
+- Stats (`screens/StatsScreen.tsx`, `logic/heatmap.ts`, `logic/trend.ts`): 2–99 multiplication heatmap. A cell's
+  cap is the cap of the smallest range containing it; color = median correct time ÷ cap in 5 one-hue green buckets
   (darkest = fastest), grey = unseen. Zoomed out = tens blocks (square size = share seen); tap to zoom in.
-  Trend = median per session for one mode + range.
-- Phase status: Phase 1 (multiply) and Phase 2 (stats) done. Phase 3 (squares, percent, divide) in progress.
+  Trend = median per session for one multiply range.
+- Phase status: Phases 1–3 of the original spec are done.

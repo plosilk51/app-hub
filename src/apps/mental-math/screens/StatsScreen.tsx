@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { useStorage } from '../../../core/storage';
 import { Card, Screen, SegmentedControl, StatTile } from '../../../core/ui';
 import { cellStats, gridSeenShare } from '../logic/heatmap';
-import { latestByCell, weakCells } from '../logic/history';
+import { ENGINES, MODES } from '../logic/modes';
+import { weakKeys } from '../logic/modes/pool';
 import { MUL_RANGES } from '../logic/ranges';
 import { sessionTrend } from '../logic/trend';
 import { capFor, storage } from '../storage';
@@ -12,13 +13,14 @@ import { TrendChart } from './TrendChart';
 export function StatsScreen({ onBack }: { onBack: () => void }) {
   const { data } = useStorage(storage);
   const { attempts, prefs } = data;
-  const [trendRange, setTrendRange] = useState(prefs.rangeId);
+  const [trendRange, setTrendRange] = useState(prefs.rangeByMode.mul);
 
   const s = useMemo(() => {
     const cells = cellStats(attempts, (id) => capFor(prefs, id));
-    const latest = latestByCell(attempts);
+    // Weak spots across every mode and range (a cell counts once per mode).
     const weak = new Set<string>();
-    for (const r of MUL_RANGES) for (const k of weakCells(r, attempts, capFor(prefs, r.id), latest)) weak.add(k);
+    for (const m of MODES)
+      for (const r of ENGINES[m].ranges) for (const k of weakKeys(ENGINES[m].pool(r.id), attempts, capFor(prefs, r.capKey))) weak.add(`${m}:${k}`);
     return { cells, seen: gridSeenShare(cells), weak: weak.size };
   }, [attempts, prefs]);
   const trend = useMemo(() => sessionTrend(attempts, 'mul', trendRange), [attempts, trendRange]);

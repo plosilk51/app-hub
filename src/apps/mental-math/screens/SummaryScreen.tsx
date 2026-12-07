@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useStorage } from '../../../core/storage';
 import { Button, Card, CheckIcon, CrossIcon, Screen, StatTile } from '../../../core/ui';
-import { fastWayMultiply } from '../logic/fastWay';
+import { ENGINES } from '../logic/modes';
 import { formatSeconds } from '../logic/stats';
 import { summarizeSession } from '../logic/summary';
 import { storage } from '../storage';
@@ -56,13 +56,15 @@ export function SummaryScreen({ sessionId, onAgain, onHome }: Props) {
               {s.missed.map((m, i) => (
                 <Card key={i}>
                   <div className="mm-missed__head num">
-                    <span>{m.a} × {m.b} = <strong>{m.a * m.b}</strong></span>
+                    <span>
+                      {ENGINES[m.mode].prompt(m)} = <strong>{ENGINES[m.mode].formatAnswer(m, ENGINES[m.mode].expected(m))}</strong>
+                    </span>
                     <span className="mm-missed__mine">
                       <CrossIcon size={16} />
-                      {m.answer === null ? 'no answer' : <s>{m.answer}</s>}
+                      {m.answer === null ? 'no answer' : <s>{ENGINES[m.mode].formatAnswer(m, m.answer)}</s>}
                     </span>
                   </div>
-                  <FastWayCard way={fastWayMultiply(m.a, m.b)} compact />
+                  <FastWayCard way={ENGINES[m.mode].fastWay(m)} compact />
                 </Card>
               ))}
             </div>
