@@ -1,14 +1,12 @@
-import { isMastered, latestByCell } from './history';
-import { rangeCells, type MulRange } from './ranges';
+import { mulPool } from './modes/multiply';
+import { masteryOf } from './modes/pool';
+import type { MulRange } from './ranges';
 import type { Attempt } from './types';
 
 /**
- * Mastery of a range (0..1): share of its cells whose most recent attempt was correct
- * and within the cap. Unseen cells count as 0.
+ * Mastery of a multiply range (0..1): share of its cells whose most recent attempt was correct
+ * and within the cap. Unseen cells count as 0. Other modes: modes/pool.ts masteryOf.
  */
-export function mastery(r: MulRange, attempts: Attempt[], capMs: number, latest = latestByCell(attempts)): number {
-  const cells = rangeCells(r);
-  let ok = 0;
-  for (const c of cells) if (isMastered(latest.get(c), capMs)) ok++;
-  return cells.length ? ok / cells.length : 0;
+export function mastery(r: MulRange, attempts: Attempt[], capMs: number, latest?: Map<string, Attempt>): number {
+  return masteryOf(mulPool(r), attempts, capMs, latest);
 }
