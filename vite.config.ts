@@ -18,9 +18,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'My Games',
-        short_name: 'My Games',
-        description: 'Personal hub of small games and tools',
+        name: 'My Projects',
+        short_name: 'My Projects',
+        description: 'Personal hub of small projects, games and tools',
         theme_color: '#FAF9F5',
         background_color: '#FAF9F5',
         display: 'standalone',

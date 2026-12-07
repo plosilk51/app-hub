@@ -26,7 +26,7 @@ export function HomeScreen({ onContinue }: Props) {
       <div className="hub-home">
         <div>
           <div className="hub-date muted">{dateFmt.format(now)}</div>
-          <h1 className="hub-title">My Games</h1>
+          <h1 className="hub-title">My Projects</h1>
         </div>
 
         {needsBackupReminder(hub, now) && (

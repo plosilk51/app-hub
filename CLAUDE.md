@@ -1,6 +1,6 @@
 # App Hub — guide for Claude Code sessions
 
-A personal, installable **PWA** ("My Games") that holds many small games and tools. Each app is a folder in
+A personal, installable **PWA** ("My Projects") that holds many small games and tools. Each app is a folder in
 `src/apps/`. The owner keeps adding apps over time in separate Claude Code conversations, so **every change must
 keep existing apps and saved data working**.
 

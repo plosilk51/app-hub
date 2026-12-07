@@ -1,4 +1,4 @@
-# My Games — personal app hub
+# My Projects — personal app hub
 
 One installable app on your phone that holds many small games and tools. Works fully offline after the first
 load. Data stays on the phone (IndexedDB), with Export/Import backups in Settings.
