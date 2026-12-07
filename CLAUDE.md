@@ -34,6 +34,7 @@ src/
   apps/
     _template/        copyable starter app (hidden: folders starting with "_" are not shown)
     mental-math/      Mental Math trainer
+    life-board/       Life Board: goals, steps and tasks on a pannable board, joined by lines
 docs/APP_API.md       full reference for the manifest + core API, with examples
 eslint-rules/         custom lint rule enforcing app isolation
 .claude/commands/     /new-game command
@@ -129,3 +130,20 @@ safe-area aware (`--safe-top/bottom/left/right`; `Screen` handles it).
   (darkest = fastest), grey = unseen. Zoomed out = tens blocks (square size = share seen); tap to zoom in.
   Trend = median per session for one multiply range.
 - Phase status: Phases 1–3 of the original spec are done.
+
+## Life Board notes
+
+- Data (`storage.ts`, schemaVersion 1): `{ pages, currentPageId, items: Record<id, Item>, edges: {from,to}[],
+  prefs: { theme } }`. Item = `{ id, pageId, title, kind: 'goal'|'step'|'task', color, x, y, done, notes, createdAt }`
+  (UI names: Goal / Box / Task). An edge means "`to` sits under `from`"; it is a graph (multi-parent), same page
+  only, no duplicates, self-edges or cycles. `initial()` is the sample board in `sample.ts`.
+- Pure logic: `logic/graph.ts` (children/parents, leaves, progress roll-up, cycle check, page summary),
+  `logic/board.ts` (every state change: add/move/delete items, connect, pages, legend, theme), `logic/notes.ts`
+  (Markdown subset `- `, `**bold**`, `[[Title]]` parsed to data, rendered as React, never as HTML),
+  `logic/layout.ts` (edge Bézier paths, child placement, fit, zoom, focus). All tested.
+- Progress: an item's leaves = deduplicated descendants with no children; done/total of those. No children = own flag.
+  The header and tile count "things" = items on the page with no children, other than goals.
+- Board (`Board.tsx`): pan/zoom is a CSS transform written straight to the DOM (no React render). Item sizes come
+  from a ResizeObserver; dragging re-renders via rAF and saves on drag end only. Taps under 7px open an item.
+- Theme is scoped: `.lb-root[data-theme]` defines every `--lb-*` colour and, in dark mode, re-points the core
+  `--color-*` tokens inside the app only, so core components follow. The hub never changes.
