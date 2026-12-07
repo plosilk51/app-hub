@@ -96,3 +96,31 @@
   .mm-ask__problem { font-size: 52px; }
   .mm-ask__answer { margin-top: var(--space-3); }
 }
+
+/* Stats */
+.mm-stats { display: flex; flex-direction: column; gap: var(--space-6); }
+.mm-ok { color: var(--color-success); vertical-align: -3px; }
+.mm-bad { color: var(--color-accent); vertical-align: -3px; }
+.mm-heat { display: flex; flex-direction: column; gap: var(--space-3); }
+.mm-heat__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.mm-heat__grid { display: grid; gap: 2px; }
+.mm-heat__axis { font-size: 10px; color: var(--color-text-secondary); display: grid; place-items: center end; padding-right: 4px; white-space: nowrap; }
+.mm-heat__axis--top { place-items: end center; padding: 0; }
+.mm-heat__cell { aspect-ratio: 1; border: none; border-radius: 4px; padding: 0; cursor: pointer; min-width: 0; }
+.mm-heat__cell.is-picked { outline: 2px solid var(--color-text); outline-offset: 1px; }
+.mm-heat__tip { min-height: 48px; display: flex; flex-direction: column; justify-content: center; font-size: 14px; }
+.mm-heat__hint { font-size: 13px; margin: 0; }
+.mm-legend { display: flex; align-items: center; gap: 4px; font-size: 12px; flex-wrap: wrap; }
+.mm-legend__sw { width: 16px; height: 16px; border-radius: 4px; }
+.mm-legend__sw--unseen { background: var(--color-surface-muted); margin-left: var(--space-3); }
+.mm-trend__tip { font-size: 15px; min-height: 24px; margin-bottom: var(--space-2); }
+.mm-trend__svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
+.mm-trend__grid { stroke: var(--color-border); stroke-width: 1; }
+.mm-trend__cap { stroke: var(--color-text-secondary); stroke-width: 1; }
+.mm-trend__cross { stroke: var(--color-border); stroke-width: 1; }
+.mm-trend__label { font-size: 10px; fill: var(--color-text-secondary); font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+.mm-trend__line { fill: none; stroke: var(--color-success); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.mm-trend__dot { fill: var(--color-success); stroke: var(--color-surface); stroke-width: 2; }
+.mm-trend__dot.is-active { fill: var(--color-text); }
+.mm-heat__block { background: var(--color-surface-muted); display: grid; place-items: center; overflow: hidden; }
+.mm-heat__fill { display: block; border-radius: 3px; }

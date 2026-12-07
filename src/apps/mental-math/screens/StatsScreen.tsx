@@ -1,0 +1,54 @@
+import { useMemo, useState } from 'react';
+import { useStorage } from '../../../core/storage';
+import { Card, Screen, SegmentedControl, StatTile } from '../../../core/ui';
+import { cellStats, gridSeenShare } from '../logic/heatmap';
+import { latestByCell, weakCells } from '../logic/history';
+import { MUL_RANGES } from '../logic/ranges';
+import { sessionTrend } from '../logic/trend';
+import { capFor, storage } from '../storage';
+import { Heatmap } from './Heatmap';
+import { TrendChart } from './TrendChart';
+
+export function StatsScreen({ onBack }: { onBack: () => void }) {
+  const { data } = useStorage(storage);
+  const { attempts, prefs } = data;
+  const [trendRange, setTrendRange] = useState(prefs.rangeId);
+
+  const s = useMemo(() => {
+    const cells = cellStats(attempts, (id) => capFor(prefs, id));
+    const latest = latestByCell(attempts);
+    const weak = new Set<string>();
+    for (const r of MUL_RANGES) for (const k of weakCells(r, attempts, capFor(prefs, r.id), latest)) weak.add(k);
+    return { cells, seen: gridSeenShare(cells), weak: weak.size };
+  }, [attempts, prefs]);
+  const trend = useMemo(() => sessionTrend(attempts, 'mul', trendRange), [attempts, trendRange]);
+
+  return (
+    <Screen onBack={onBack} title="Stats">
+      <div className="mm-stats">
+        <div className="mm-tiles">
+          <StatTile label="Grid seen" value={`${(s.seen * 100).toFixed(s.seen > 0 && s.seen < 0.1 ? 1 : 0)}%`} hint="of 99×99" />
+          <StatTile label="Weak spots" value={s.weak} />
+          <StatTile label="Attempts" value={attempts.length.toLocaleString()} />
+        </div>
+
+        <section>
+          <h2 className="mm-h2">Multiplication grid</h2>
+          <Card>
+            <Heatmap cells={s.cells} />
+          </Card>
+        </section>
+
+        <section>
+          <h2 className="mm-h2">Median time per session</h2>
+          <SegmentedControl label="Range" value={trendRange} onChange={setTrendRange}
+            options={MUL_RANGES.map((r) => ({ value: r.id, label: r.label }))} />
+          <div className="mm-gap" />
+          <Card>
+            <TrendChart points={trend} capMs={capFor(prefs, trendRange)} />
+          </Card>
+        </section>
+      </div>
+    </Screen>
+  );
+}

@@ -5,6 +5,7 @@ import { getRange } from './logic/ranges';
 import { CapsScreen } from './screens/CapsScreen';
 import { GameScreen } from './screens/GameScreen';
 import { HomeScreen } from './screens/HomeScreen';
+import { StatsScreen } from './screens/StatsScreen';
 import { SummaryScreen } from './screens/SummaryScreen';
 import { storage } from './storage';
 import './mm.css';
@@ -18,6 +19,7 @@ export interface GameConfig {
 type View =
   | { name: 'home' }
   | { name: 'caps' }
+  | { name: 'stats' }
   | { name: 'game'; config: GameConfig; key: number }
   | { name: 'summary'; config: GameConfig; sessionId: string };
 
@@ -43,6 +45,8 @@ export default function MentalMathApp() {
   if (!ready) return <div className="mm-loading" />;
 
   switch (view.name) {
+    case 'stats':
+      return <StatsScreen onBack={() => setView({ name: 'home' })} />;
     case 'caps':
       return <CapsScreen onBack={() => setView({ name: 'home' })} />;
     case 'game':
@@ -57,6 +61,6 @@ export default function MentalMathApp() {
     case 'summary':
       return <SummaryScreen sessionId={view.sessionId} onAgain={() => start(view.config)} onHome={() => setView({ name: 'home' })} />;
     default:
-      return <HomeScreen onExit={host.exit} onStart={start} onCaps={() => setView({ name: 'caps' })} />;
+      return <HomeScreen onExit={host.exit} onStart={start} onCaps={() => setView({ name: 'caps' })} onStats={() => setView({ name: 'stats' })} />;
   }
 }

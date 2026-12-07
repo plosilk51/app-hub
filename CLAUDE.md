@@ -113,5 +113,8 @@ safe-area aware (`--safe-top/bottom/left/right`; `Screen` handles it).
 - Selection (`logic/selection.ts`): 70% random / 20% weak spots / 10% never-seen per problem, falling back to random.
 - Fast way (`logic/fastWay.ts`): rule order from the spec, plus a "×10" rule first; difference of squares only
   when ≤ 5 from a multiple of 10. Tests check every product 2..99 × 2..99.
-- Phase status: Phase 1 (multiply) done. Phase 2 (stats screen: heatmap + trend) and Phase 3
-  (squares, percent, divide) not started. Caps for squares/percent already exist in prefs.
+- Stats (`screens/StatsScreen.tsx`, `logic/heatmap.ts`, `logic/trend.ts`): 2–99 heatmap. A cell's cap is the cap
+  of the smallest range containing it; color = median correct time ÷ cap in 5 one-hue green buckets
+  (darkest = fastest), grey = unseen. Zoomed out = tens blocks (square size = share seen); tap to zoom in.
+  Trend = median per session for one mode + range.
+- Phase status: Phase 1 (multiply) and Phase 2 (stats) done. Phase 3 (squares, percent, divide) in progress.

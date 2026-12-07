@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useStorage } from '../../../core/storage';
-import { Button, Meter, SegmentedControl, Screen, StatTile } from '../../../core/ui';
+import { Button, IconButton, Meter, SegmentedControl, Screen, StatTile } from '../../../core/ui';
 import type { GameConfig } from '../App';
 import { latestByCell } from '../logic/history';
 import { mastery } from '../logic/mastery';
@@ -20,9 +20,10 @@ interface Props {
   onExit: () => void;
   onStart: (c: GameConfig) => void;
   onCaps: () => void;
+  onStats: () => void;
 }
 
-export function HomeScreen({ onExit, onStart, onCaps }: Props) {
+export function HomeScreen({ onExit, onStart, onCaps, onStats }: Props) {
   const { data, update } = useStorage(storage);
   const { attempts, prefs } = data;
 
@@ -43,6 +44,13 @@ export function HomeScreen({ onExit, onStart, onCaps }: Props) {
       onBack={onExit}
       backLabel="Back to hub"
       title="Mental Math"
+      right={
+        <IconButton aria-label="Stats" onClick={onStats}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+            <path d="M5 20V11M12 20V4M19 20v-6" />
+          </svg>
+        </IconButton>
+      }
       footer={
         <Button block onClick={() => onStart({ mode: 'mul', rangeId: prefs.rangeId, timed: prefs.timed })}>
           Start · 20 problems
