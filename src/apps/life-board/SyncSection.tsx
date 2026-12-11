@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button, CheckIcon } from '../../core/ui';
 import { DRIVE_SCRIPT } from './driveScript';
 import { setSync } from './logic/board';
-import { isSyncUrl } from './sync';
+import { isSyncUrl, normalizeSyncUrl } from './sync';
 import type { LifeBoardData } from './types';
 import type { SyncState } from './useDriveSync';
 
@@ -27,9 +27,11 @@ function statusText(s: SyncState): string {
     case 'syncing':
       return 'Syncing…';
     case 'synced':
-      return s.confirmed ? `Synced at ${new Date(s.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Sent to Google Drive';
+      return `Synced at ${new Date(s.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`;
     case 'error':
-      return 'Couldn’t sync. Trying again in a minute.';
+      if (s.kind === 'offline') return 'You’re offline. It will sync when you’re back online.';
+      if (s.kind === 'script') return `Your script reported a problem: ${s.message}`;
+      return 'Google didn’t confirm the sync.';
     default:
       return 'Up to date';
   }
@@ -57,7 +59,7 @@ export function SyncSection({ data, sync, update }: Props) {
     }
     setBad(false);
     setDraft('');
-    void update((d) => setSync(d, { syncUrl: v, docUrl: '' }));
+    void update((d) => setSync(d, { syncUrl: normalizeSyncUrl(v), docUrl: '' }));
   };
 
   return (
@@ -69,14 +71,31 @@ export function SyncSection({ data, sync, update }: Props) {
             {sync.state.status === 'synced' && <CheckIcon size={16} />}
             <span>Copies every page, with a picture of it, to a Google Doc in your Drive. {statusText(sync.state)}</span>
           </p>
+          {sync.state.status === 'error' && sync.state.kind === 'no-answer' && (
+            <div className="lb-meta lb-sync__fix">
+              Usually this means the script isn’t open to the app yet. On script.google.com open your project, then:
+              <ol>
+                <li>Deploy → Manage deployments → the pencil icon.</li>
+                <li>Execute as: Me. Who has access: Anyone (not “Anyone with a Google account”).</li>
+                <li>Version: New version → Deploy, and allow access if asked.</li>
+                <li>Back here, tap Sync now. The URL stays the same.</li>
+              </ol>
+            </div>
+          )}
           <div className="lb-addrow">
             {data.prefs.docUrl && (
               <a className="lb-smallbtn lb-sync__open" href={data.prefs.docUrl} target="_blank" rel="noreferrer">
                 Open the Doc
               </a>
             )}
-            <button type="button" className="lb-smallbtn" onClick={sync.syncNow}>
-              Sync now
+            <button
+              type="button"
+              className="lb-smallbtn"
+              onClick={sync.syncNow}
+              disabled={sync.state.status === 'syncing'}
+              aria-busy={sync.state.status === 'syncing'}
+            >
+              {sync.state.status === 'syncing' ? 'Syncing…' : 'Sync now'}
             </button>
             <button type="button" className="lb-smallbtn lb-sync__off" onClick={() => void update((d) => setSync(d, { syncUrl: '', docUrl: '' }))}>
               Turn off

@@ -2,14 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { setSync } from './logic/board';
 import { boardToMarkdown } from './logic/export';
 import { renderPagePictures } from './picture';
-import { isSyncUrl, pushOnExit, pushToDrive } from './sync';
+import { isSyncUrl, pushOnExit, pushToDrive, SyncError, type SyncErrorKind } from './sync';
 import type { LifeBoardData } from './types';
 
 export type SyncState =
   | { status: 'off' }
   | { status: 'waiting' | 'syncing' }
-  | { status: 'synced'; at: number; confirmed: boolean }
-  | { status: 'error'; message: string };
+  | { status: 'synced'; at: number }
+  | { status: 'error'; kind: SyncErrorKind; message: string };
 
 const DEBOUNCE_MS = 2500;
 const RETRY_MS = 60_000;
@@ -30,6 +30,7 @@ export function useDriveSync(
   const latest = useRef({ url, markdown });
   const dataRef = useRef(data);
   const [nonce, setNonce] = useState(0);
+  const immediate = useRef(false);
 
   useEffect(() => {
     latest.current = { url, markdown };
@@ -43,6 +44,8 @@ export function useDriveSync(
     const wait = window.setTimeout(() => {
       if (alive) setState({ status: 'waiting' });
     }, 0);
+    const delay = immediate.current ? 0 : DEBOUNCE_MS;
+    immediate.current = false;
     const timer = window.setTimeout(async () => {
       setState({ status: 'syncing' });
       try {
@@ -53,14 +56,15 @@ export function useDriveSync(
         });
         sent.current = { url, markdown };
         if (!alive) return;
-        setState({ status: 'synced', at: Date.now(), confirmed: r.confirmed });
+        setState({ status: 'synced', at: Date.now() });
         if (r.docUrl) void update((d) => (d.prefs.docUrl === r.docUrl ? d : setSync(d, { docUrl: r.docUrl })));
       } catch (e) {
         if (!alive) return;
-        setState({ status: 'error', message: e instanceof Error ? e.message : String(e) });
+        const kind = e instanceof SyncError ? e.kind : 'no-answer';
+        setState({ status: 'error', kind, message: e instanceof Error ? e.message : String(e) });
         window.setTimeout(() => setNonce((n) => n + 1), RETRY_MS);
       }
-    }, DEBOUNCE_MS);
+    }, delay);
     return () => {
       alive = false;
       window.clearTimeout(wait);
@@ -87,6 +91,8 @@ export function useDriveSync(
     markdown,
     syncNow: () => {
       sent.current = null;
+      immediate.current = true;
+      setState({ status: 'syncing' });
       setNonce((n) => n + 1);
     },
   };

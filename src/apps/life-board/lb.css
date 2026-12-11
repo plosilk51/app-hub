@@ -388,3 +388,6 @@
 .lb-root .lb-inline { min-height: 0; padding: 0; font-size: inherit; }
 .lb-root .lb-sync__open { display: inline-flex; align-items: center; color: var(--lb-text); text-decoration: none; }
 .lb-root .lb-sync__off { color: var(--lb-warn); }
+.lb-sync__fix { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--lb-muted); }
+.lb-sync__fix ol { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 2px; }
+.lb-root .lb-smallbtn:disabled { opacity: 0.6; cursor: default; }
