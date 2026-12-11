@@ -127,3 +127,7 @@ export function setLegend(d: LifeBoardData, pageId: string, color: ColorId, mean
 export function setTheme(d: LifeBoardData, theme: ThemePref): LifeBoardData {
   return { ...d, prefs: { ...d.prefs, theme } };
 }
+
+export function setSync(d: LifeBoardData, patch: Partial<Pick<LifeBoardData['prefs'], 'syncUrl' | 'docUrl'>>): LifeBoardData {
+  return { ...d, prefs: { ...d.prefs, ...patch } };
+}

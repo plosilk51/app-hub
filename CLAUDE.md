@@ -133,8 +133,8 @@ safe-area aware (`--safe-top/bottom/left/right`; `Screen` handles it).
 
 ## Life Board notes
 
-- Data (`storage.ts`, schemaVersion 1): `{ pages, currentPageId, items: Record<id, Item>, edges: {from,to}[],
-  prefs: { theme } }`. Item = `{ id, pageId, title, kind: 'goal'|'step'|'task', color, x, y, done, notes, createdAt }`
+- Data (`storage.ts`, schemaVersion 2): `{ pages, currentPageId, items: Record<id, Item>, edges: {from,to}[],
+  prefs: { theme, syncUrl, docUrl } }`. v1→v2 added `prefs.syncUrl`/`docUrl` (tested in `logic/board.test.ts`). Item = `{ id, pageId, title, kind: 'goal'|'step'|'task', color, x, y, done, notes, createdAt }`
   (UI names: Goal / Box / Task). An edge means "`to` sits under `from`"; it is a graph (multi-parent), same page
   only, no duplicates, self-edges or cycles. `initial()` is the sample board in `sample.ts`.
 - Pure logic: `logic/graph.ts` (children/parents, leaves, progress roll-up, cycle check, page summary),
@@ -147,3 +147,10 @@ safe-area aware (`--safe-top/bottom/left/right`; `Screen` handles it).
   from a ResizeObserver; dragging re-renders via rAF and saves on drag end only. Taps under 7px open an item.
 - Theme is scoped: `.lb-root[data-theme]` defines every `--lb-*` colour and, in dark mode, re-points the core
   `--color-*` tokens inside the app only, so core components follow. The hub never changes.
+- Google Doc sync (so Claude can read the board from any chat): the user deploys the Apps Script in
+  `driveScript.ts` as a web app in their own Google account and pastes its `/exec` URL in the Pages sheet. The URL is
+  user data (IndexedDB), never in the repo. `useDriveSync.ts` posts `{ markdown, images }` (text/plain, no preflight)
+  2.5 s after the text export changes and once per app open; the script rewrites one Doc "Life Board".
+  `logic/export.ts` = the text (tree, row-by-row layout with x/y, colours, directed lines; `{{picture N}}` marks
+  where each page's PNG goes); `logic/snapshot.ts` + `picture.ts` draw each page on a canvas in light mode
+  (colours in `logic/palette.ts`, mirrored from `lb.css`). "Copy board as text" copies the same text.

@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Button, CheckIcon } from '../../core/ui';
 import { addPage, deletePage, renamePage } from './logic/board';
 import { Sheet } from './Sheet';
+import { SyncSection } from './SyncSection';
+import type { SyncState } from './useDriveSync';
 import type { LifeBoardData, Page } from './types';
 
 interface Props {
@@ -10,9 +12,10 @@ interface Props {
   update: (fn: (d: LifeBoardData) => LifeBoardData) => Promise<unknown>;
   onSwitch: (pageId: string) => void;
   onClose: () => void;
+  sync: { state: SyncState; markdown: string; syncNow: () => void };
 }
 
-export function PagesSheet({ data, page, update, onSwitch, onClose }: Props) {
+export function PagesSheet({ data, page, update, onSwitch, onClose, sync }: Props) {
   const [name, setName] = useState('');
   const [armDelete, setArmDelete] = useState(false);
   const counts = new Map<string, number>();
@@ -97,6 +100,7 @@ export function PagesSheet({ data, page, update, onSwitch, onClose }: Props) {
             </button>
           </div>
         )}
+        <SyncSection data={data} sync={sync} update={update} />
       </div>
     </Sheet>
   );

@@ -378,3 +378,13 @@
   .lb-edges path { transition: none; }
   .lb-sheet { animation: none; }
 }
+
+/* Google Doc sync ("Claude can read this") */
+.lb-sync { margin-top: 8px; }
+.lb-sync p { margin: 0; }
+.lb-sync__status { display: flex; align-items: flex-start; gap: 6px; }
+.lb-sync__status svg { color: var(--lb-text); flex: none; margin-top: 1px; }
+.lb-sync__steps { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+.lb-root .lb-inline { min-height: 0; padding: 0; font-size: inherit; }
+.lb-root .lb-sync__open { display: inline-flex; align-items: center; color: var(--lb-text); text-decoration: none; }
+.lb-root .lb-sync__off { color: var(--lb-warn); }

@@ -11,6 +11,7 @@ import { buildGraph, pageSummary, summaryText } from './logic/graph';
 import type { Point } from './logic/layout';
 import { PagesSheet } from './PagesSheet';
 import { storage } from './storage';
+import { useDriveSync } from './useDriveSync';
 import { useResolvedTheme } from './useTheme';
 import './lb.css';
 
@@ -26,6 +27,7 @@ export default function LifeBoardApp() {
   const [rawSheet, setSheet] = useState<SheetState>(null);
   const board = useRef<BoardHandle>(null);
   const page = useMemo(() => currentPage(data), [data]);
+  const sync = useDriveSync(data, ready, update);
 
   // Reopen the page from the hub's Continue card.
   const resumed = useRef(false);
@@ -145,7 +147,7 @@ export default function LifeBoardApp() {
           onLegend={() => setSheet({ mode: 'legend' })}
         />
       )}
-      {sheet?.mode === 'pages' && <PagesSheet data={data} page={page} update={update} onSwitch={switchPage} onClose={closeSheet} />}
+      {sheet?.mode === 'pages' && <PagesSheet data={data} page={page} update={update} onSwitch={switchPage} onClose={closeSheet} sync={sync} />}
       {sheet?.mode === 'legend' && <LegendSheet key={page.id} page={page} update={update} onClose={closeSheet} />}
     </div>
   );

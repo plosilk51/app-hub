@@ -56,5 +56,5 @@ export function sampleData(): LifeBoardData {
     { id: 'p1', name: 'Health and home', legend: { clay: 'Body', ochre: 'Food', sage: 'Home', sky: 'Rest' } },
     { id: 'p2', name: 'Learn guitar', legend: { plum: 'Skills', sky: 'Habits' } },
   ];
-  return { pages, currentPageId: 'p1', items, edges, prefs: { theme: 'system' } };
+  return { pages, currentPageId: 'p1', items, edges, prefs: { theme: 'system', syncUrl: '', docUrl: '' } };
 }

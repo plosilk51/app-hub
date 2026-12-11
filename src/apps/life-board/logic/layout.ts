@@ -30,7 +30,22 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
  * A soft cubic Bézier from parent `a` to child `b`. Vertical (bottom-centre → top-centre) unless the child is
  * mostly beside the parent, then side to side (right edge → left edge). Mirrors when the child is above/left.
  */
-export function edgePath(a: Rect, b: Rect): string {
+export interface Curve {
+  x1: number;
+  y1: number;
+  c1x: number;
+  c1y: number;
+  c2x: number;
+  c2y: number;
+  x2: number;
+  y2: number;
+}
+
+/**
+ * A soft cubic Bézier from parent `a` to child `b`. Vertical (bottom-centre → top-centre) unless the child is
+ * mostly beside the parent, then side to side (right edge → left edge). Mirrors when the child is above/left.
+ */
+export function edgeCurve(a: Rect, b: Rect): Curve {
   const ac = { x: a.x + a.w / 2, y: a.y + a.h / 2 };
   const bc = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
   const dx = bc.x - ac.x;
@@ -40,13 +55,18 @@ export function edgePath(a: Rect, b: Rect): string {
     const y1 = down ? a.y + a.h : a.y;
     const y2 = down ? b.y : b.y + b.h;
     const m = (y2 - y1) / 2;
-    return `M${r1(ac.x)} ${r1(y1)}C${r1(ac.x)} ${r1(y1 + m)} ${r1(bc.x)} ${r1(y2 - m)} ${r1(bc.x)} ${r1(y2)}`;
+    return { x1: ac.x, y1, c1x: ac.x, c1y: y1 + m, c2x: bc.x, c2y: y2 - m, x2: bc.x, y2 };
   }
   const right = dx >= 0;
   const x1 = right ? a.x + a.w : a.x;
   const x2 = right ? b.x : b.x + b.w;
   const m = (x2 - x1) / 2;
-  return `M${r1(x1)} ${r1(ac.y)}C${r1(x1 + m)} ${r1(ac.y)} ${r1(x2 - m)} ${r1(bc.y)} ${r1(x2)} ${r1(bc.y)}`;
+  return { x1, y1: ac.y, c1x: x1 + m, c1y: ac.y, c2x: x2 - m, c2y: bc.y, x2, y2: bc.y };
+}
+
+export function edgePath(a: Rect, b: Rect): string {
+  const c = edgeCurve(a, b);
+  return `M${r1(c.x1)} ${r1(c.y1)}C${r1(c.c1x)} ${r1(c.c1y)} ${r1(c.c2x)} ${r1(c.c2y)} ${r1(c.x2)} ${r1(c.y2)}`;
 }
 
 /** Where the n-th new child goes: about 60px under the parent, spread sideways three per row. */

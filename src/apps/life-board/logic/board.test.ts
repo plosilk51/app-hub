@@ -73,8 +73,10 @@ describe('board actions', () => {
     expect('clay' in d.pages[1]!.legend).toBe(false);
   });
 
-  it('migrate keeps v1 data as it is', () => {
-    const d = sampleData();
-    expect(migrateLifeBoard(d, 1)).toEqual(d);
+  it('migrates v1 data to v2 without losing anything', () => {
+    const v2 = sampleData();
+    const v1 = { ...v2, prefs: { theme: 'dark' } };
+    expect(migrateLifeBoard(structuredClone(v1), 1)).toEqual({ ...v2, prefs: { theme: 'dark', syncUrl: '', docUrl: '' } });
+    expect(migrateLifeBoard({ ...v2, prefs: undefined }, 1).prefs).toEqual({ theme: 'system', syncUrl: '', docUrl: '' });
   });
 });

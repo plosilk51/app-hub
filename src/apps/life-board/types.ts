@@ -34,7 +34,13 @@ export interface LifeBoardData {
   currentPageId: string;
   items: Record<string, Item>;
   edges: Edge[];
-  prefs: { theme: ThemePref };
+  prefs: {
+    theme: ThemePref;
+    /** Google Apps Script web app that writes the board into a Google Doc ('' = not set up). */
+    syncUrl: string;
+    /** Link to that Google Doc, once the first sync has told us. */
+    docUrl: string;
+  };
 }
 
 export const COLORS: { id: ColorId; name: string; placeholder: string }[] = [
