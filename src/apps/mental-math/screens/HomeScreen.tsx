@@ -82,7 +82,10 @@ export function HomeScreen({ onExit, onStart, onCaps, onStats }: Props) {
             const active = rangeId === r.id;
             return (
               <button key={r.id} type="button" role="radio" aria-checked={active} className={`mm-range ${active ? 'is-active' : ''}`} onClick={() => setRange(r.id)}>
-                <span className="mm-range__label num">{r.label}</span>
+                <span className="mm-range__label num">
+                  {r.label}
+                  {r.hint && <span className="mm-range__hint">{r.hint}</span>}
+                </span>
                 <span className="mm-range__meter">
                   <Meter value={pct / 100} label={`${r.label} mastery`} />
                 </span>
@@ -102,7 +105,7 @@ export function HomeScreen({ onExit, onStart, onCaps, onStats }: Props) {
           ]}
         />
         <button type="button" className="mm-link" onClick={onCaps}>
-          Time limits · {formatSeconds(capFor(prefs, rangeDef(prefs.mode, rangeId).capKey))} per problem
+          Time limits · {formatSeconds(capFor(prefs, rangeDef(prefs.mode, rangeId).capKey))} {engine.answerIsPrompt ? 'to type it' : 'per problem'}
         </button>
       </div>
     </Screen>
