@@ -106,10 +106,10 @@ safe-area aware (`--safe-top/bottom/left/right`; `Screen` handles it).
 
 ## Mental Math notes
 
-- Data (`storage.ts`, schemaVersion 2): one chronological log of attempts
+- Data (`storage.ts`, schemaVersion 3): one chronological log of attempts
   `{ mode, a, b, variant?, answer, correct, timeMs, timed, date, range, session }` plus prefs
   `{ mode, rangeByMode, timed, caps }`. All stats are derived from the log. `range`, `session` and `variant` were
-  added to the spec's fields. v1→v2 moved `prefs.rangeId` into `prefs.rangeByMode` (tested in `storage.test.ts`).
+  added to the spec's fields. v1→v2 moved `prefs.rangeId` into `prefs.rangeByMode`; v2→v3 added `rangeByMode.mem` (both tested in `storage.test.ts`).
 - Modes live in `logic/modes/`: one `ModeEngine` per mode (`index.ts`: prompt, expected answer, isCorrect,
   fastWay, keypad keys, ranges) and one `Pool` per range (`pool.ts`). Selection (70% random / 20% weak / 10%
   never-seen), weak spots and mastery are generic over pools. To add a mode: write a pool + engine, add it to
@@ -129,6 +129,12 @@ safe-area aware (`--safe-top/bottom/left/right`; `Screen` handles it).
   cap is the cap of the smallest range containing it; color = median correct time ÷ cap in 5 one-hue green buckets
   (darkest = fastest), grey = unseen. Zoomed out = tens blocks (square size = share seen); tap to zoom in.
   Trend = median per session for one multiply range.
+- Number memory (`logic/modes/memory.ts`, mode `mem`): show a number, hide it, then type it. Levels are the
+  ranges: 4–12 digits, each with its own look/wait time (default `mem-5` = 5 s look, 5 s wait; harder levels add
+  digits, cut look time per digit and lengthen the wait). `RangeDef.showMs/waitMs` drive the look → wait → answer
+  phases in `GameScreen`; Enter while looking hides it early; keys are ignored until the wait ends. Attempt
+  a = number, b = digits, timeMs = typing time; cap key `memory`. Open pool (mastery = last 20 of that level).
+  Miss tip = chunking + digits in place. Stats screen lists played levels.
 - Phase status: Phases 1–3 of the original spec are done.
 
 ## Life Board notes

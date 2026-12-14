@@ -57,14 +57,14 @@ export function SummaryScreen({ sessionId, onAgain, onHome }: Props) {
                 <Card key={i}>
                   <div className="mm-missed__head num">
                     <span>
-                      {ENGINES[m.mode].prompt(m)} = <strong>{ENGINES[m.mode].formatAnswer(m, ENGINES[m.mode].expected(m))}</strong>
+                      {!ENGINES[m.mode].answerIsPrompt && <>{ENGINES[m.mode].prompt(m)} = </>}<strong>{ENGINES[m.mode].formatAnswer(m, ENGINES[m.mode].expected(m))}</strong>
                     </span>
                     <span className="mm-missed__mine">
                       <CrossIcon size={16} />
                       {m.answer === null ? 'no answer' : <s>{ENGINES[m.mode].formatAnswer(m, m.answer)}</s>}
                     </span>
                   </div>
-                  <FastWayCard way={ENGINES[m.mode].fastWay(m)} compact />
+                  <FastWayCard way={ENGINES[m.mode].fastWay(m, m.answer)} compact />
                 </Card>
               ))}
             </div>

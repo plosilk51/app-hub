@@ -8,6 +8,7 @@ const ROWS = [
   ...MUL_RANGES.map((r) => ({ key: r.id, label: r.label })),
   { key: 'squares', label: 'Squares' },
   { key: 'percent', label: 'Percent' },
+  { key: 'memory', label: 'Memory (typing)' },
 ];
 
 export function CapsScreen({ onBack }: { onBack: () => void }) {
@@ -18,7 +19,7 @@ export function CapsScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <Screen onBack={onBack} title="Time limits">
-      <p className="muted mm-p">Time allowed per problem in Timed mode. Slower answers also count as weak spots. Divide uses the multiply limits of the same range.</p>
+      <p className="muted mm-p">Time allowed per problem in Timed mode. Slower answers also count as weak spots. Divide uses the multiply limits of the same range. Memory counts only the typing, after the wait.</p>
       <Card padded={false}>
         {ROWS.map((r) => {
           const ms = capFor(data.prefs, r.key);
