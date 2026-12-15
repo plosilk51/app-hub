@@ -1,5 +1,5 @@
 export type ColorId = 'none' | 'clay' | 'ochre' | 'sage' | 'sky' | 'plum';
-export type ItemKind = 'goal' | 'step' | 'task';
+export type ItemKind = 'goal' | 'step' | 'task' | 'list';
 export type ThemePref = 'system' | 'light' | 'dark';
 
 export interface Page {
@@ -15,12 +15,26 @@ export interface Item {
   title: string;
   kind: ItemKind;
   color: ColorId;
+  /** A second colour when the item belongs to two meanings at once (shown half and half), or null. */
+  color2: ColorId | null;
   /** Board coordinates in CSS px. */
   x: number;
   y: number;
   done: boolean;
   notes: string;
+  /** Checklist rows (shown on the board when kind is 'list'). */
+  list: ListEntry[];
+  /** Either/or: the items under it are options and only one is picked. */
+  choice: boolean;
+  /** The picked option (a child id) when `choice` is on, or null. */
+  chosen: string | null;
   createdAt: string;
+}
+
+export interface ListEntry {
+  id: string;
+  text: string;
+  done: boolean;
 }
 
 /** `to` sits under `from`. */
@@ -56,4 +70,5 @@ export const KINDS: { value: ItemKind; label: string }[] = [
   { value: 'goal', label: 'Goal' },
   { value: 'step', label: 'Box' },
   { value: 'task', label: 'Task' },
+  { value: 'list', label: 'List' },
 ];

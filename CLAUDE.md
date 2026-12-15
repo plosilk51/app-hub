@@ -133,15 +133,25 @@ safe-area aware (`--safe-top/bottom/left/right`; `Screen` handles it).
 
 ## Life Board notes
 
-- Data (`storage.ts`, schemaVersion 2): `{ pages, currentPageId, items: Record<id, Item>, edges: {from,to}[],
-  prefs: { theme, syncUrl, docUrl } }`. v1→v2 added `prefs.syncUrl`/`docUrl` (tested in `logic/board.test.ts`). Item = `{ id, pageId, title, kind: 'goal'|'step'|'task', color, x, y, done, notes, createdAt }`
-  (UI names: Goal / Box / Task). An edge means "`to` sits under `from`"; it is a graph (multi-parent), same page
+- Data (`storage.ts`, schemaVersion 3): `{ pages, currentPageId, items: Record<id, Item>, edges: {from,to}[],
+  prefs: { theme, syncUrl, docUrl } }`. v1→v2 added `prefs.syncUrl`/`docUrl`; v2→v3 added `color2`, `list`, `choice`,
+  `chosen` to every item (both tested in `logic/board.test.ts`). Item = `{ id, pageId, title, kind: 'goal'|'step'|'task'|'list',
+  color, color2: ColorId|null, x, y, done, notes, list: {id,text,done}[], choice: boolean, chosen: id|null, createdAt }`
+  (UI names: Goal / Box / Task / List). An edge means "`to` sits under `from`"; it is a graph (multi-parent), same page
   only, no duplicates, self-edges or cycles. `initial()` is the sample board in `sample.ts`.
+- Half colour: `color2` = a second meaning; CSS `.lb-half.lb-c2-*` splits the fill/outline corner to corner (`--lb-gf2/gl2/tl2`).
+- Insert in the middle: `insertBetween` / `insertNewBetween` turn from→to into from→X→to (pushing `to` and what is under it
+  away when there is no room). The board shows a + on each line of the open item; the sheet's "Put it in the middle of a line".
+- List: `kind: 'list'` shows its checklist rows on the board (tap a row to tick it). A list with no children counts its rows.
+- Either/or: `choice` makes the children options; `chosen` is the pick. Only the pick counts toward progress; an
+  undecided choice counts as one undone thing; options not picked (and what is only under them) are "set aside"
+  (`setAside`): faded, dashed line, not counted in the page summary.
 - Pure logic: `logic/graph.ts` (children/parents, leaves, progress roll-up, cycle check, page summary),
   `logic/board.ts` (every state change: add/move/delete items, connect, pages, legend, theme), `logic/notes.ts`
   (Markdown subset `- `, `**bold**`, `[[Title]]` parsed to data, rendered as React, never as HTML),
   `logic/layout.ts` (edge Bézier paths, child placement, fit, zoom, focus). All tested.
-- Progress: an item's leaves = deduplicated descendants with no children; done/total of those. No children = own flag.
+- Progress (`countedLeaves`): deduplicated descendants with no children (or an open either/or), following only the
+  picked option of an either/or; a leaf List adds its rows. No children = own flag.
   The header and tile count "things" = items on the page with no children, other than goals.
 - Board (`Board.tsx`): pan/zoom is a CSS transform written straight to the DOM (no React render). Item sizes come
   from a ResizeObserver; dragging re-renders via rAF and saves on drag end only. Taps under 7px open an item.
