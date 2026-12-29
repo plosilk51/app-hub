@@ -41,10 +41,10 @@ export function bySession(attempts: Attempt[]): Map<string, Attempt[]> {
   return m;
 }
 
-/** Best combo ever (combos never span sessions). */
+/** Best combo ever in 20-problem sessions (combos never span sessions; sprints are longer, so they don't count). */
 export function bestCombo(attempts: Attempt[]): number {
   let best = 0;
-  for (const list of bySession(attempts).values()) best = Math.max(best, longestRun(list));
+  for (const list of bySession(attempts.filter((a) => !a.sprint)).values()) best = Math.max(best, longestRun(list));
   return best;
 }
 

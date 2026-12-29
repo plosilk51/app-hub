@@ -125,6 +125,12 @@ safe-area aware (`--safe-top/bottom/left/right`; `Screen` handles it).
   squares only when ≤ 5 from a multiple of 10. Squares: ending in 5 / near 100 / up–down. Divide: chunk out tens.
   Percent: fractions (12.5% = 1/8…), swap x% of y = y% of x, build from 10%/5%/1%. Tests check every
   product/square/quotient up to 99 and thousands of random percent problems.
+- One-minute sprint (`logic/sprint.ts`, `screens/SprintScreen.tsx`): as many 12×12 problems as possible in 60 s,
+  started from its own card on the home screen. Not a `Mode`: attempts are normal `mul` / `12x12` ones with
+  `sprint: true` (optional field, so no schema bump). Deck = all 66 cells shuffled, not weighted to weak spots, so
+  scores are comparable. A right answer is accepted as soon as it is typed; Enter on a wrong one = miss, move on.
+  Score = correct answers; record = `bestSprint()`. Sprint answers feed mastery, weak spots and the heatmap, but not
+  best combo, session comparisons or the trend.
 - Stats (`screens/StatsScreen.tsx`, `logic/heatmap.ts`, `logic/trend.ts`): 2–99 multiplication heatmap. A cell's
   cap is the cap of the smallest range containing it; color = median correct time ÷ cap in 5 one-hue green buckets
   (darkest = fastest), grey = unseen. Zoomed out = tens blocks (square size = share seen); tap to zoom in.

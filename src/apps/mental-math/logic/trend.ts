@@ -9,12 +9,12 @@ export interface TrendPoint {
   count: number;
 }
 
-/** One point per session in this mode and range (median of correct times), oldest first, last `limit`. */
+/** One point per 20-problem session (no sprints) in this mode and range (median of correct times), oldest first, last `limit`. */
 export function sessionTrend(attempts: Attempt[], mode: Mode, rangeId: string, limit = 30): TrendPoint[] {
   const points: TrendPoint[] = [];
   for (const [session, list] of bySession(attempts)) {
     const first = list[0];
-    if (!first || first.mode !== mode || first.range !== rangeId) continue;
+    if (!first || first.mode !== mode || first.range !== rangeId || first.sprint) continue;
     const m = median(list.filter((a) => a.correct).map((a) => a.timeMs));
     if (m === null) continue;
     points.push({ session, date: first.date, medianMs: m, accuracy: list.filter((a) => a.correct).length / list.length, count: list.length });
