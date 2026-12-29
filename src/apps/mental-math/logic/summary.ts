@@ -21,7 +21,7 @@ export function summarizeSession(all: Attempt[], sessionId: string): SessionSumm
   const sessions = bySession(all);
   const mine = sessions.get(sessionId) ?? [];
   const first = mine[0];
-  const earlier = [...sessions.entries()].filter(([id]) => id !== sessionId).map(([, list]) => list);
+  const earlier = [...sessions.entries()].filter(([id, list]) => id !== sessionId && !list[0]?.sprint).map(([, list]) => list);
   const sameKind = earlier.filter((l) => l[0] && first && l[0].mode === first.mode && l[0].range === first.range);
   const medianOf = (l: Attempt[]) => median(l.filter((a) => a.correct).map((a) => a.timeMs));
 

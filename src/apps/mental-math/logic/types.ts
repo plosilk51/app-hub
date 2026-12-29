@@ -30,6 +30,8 @@ export interface Attempt {
   range: string;
   /** Groups attempts of one 20-problem session (for combos and session comparisons). */
   session: string;
+  /** Set on answers from a one-minute sprint (logic/sprint.ts). Optional, so older records stay valid. */
+  sprint?: true;
 }
 
 export interface Problem {

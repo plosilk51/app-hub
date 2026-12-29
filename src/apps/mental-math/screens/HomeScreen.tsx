@@ -4,6 +4,7 @@ import { Button, IconButton, Meter, SegmentedControl, Screen, StatTile } from '.
 import type { GameConfig } from '../App';
 import { ENGINES, MODES, rangeDef } from '../logic/modes';
 import { masteryOf } from '../logic/modes/pool';
+import { bestSprint } from '../logic/sprint';
 import { bestCombo, dailyStreak, formatSeconds, medianToday } from '../logic/stats';
 import type { Mode } from '../logic/types';
 import { capFor, storage } from '../storage';
@@ -11,11 +12,12 @@ import { capFor, storage } from '../storage';
 interface Props {
   onExit: () => void;
   onStart: (c: GameConfig) => void;
+  onSprint: () => void;
   onCaps: () => void;
   onStats: () => void;
 }
 
-export function HomeScreen({ onExit, onStart, onCaps, onStats }: Props) {
+export function HomeScreen({ onExit, onStart, onSprint, onCaps, onStats }: Props) {
   const { data, update } = useStorage(storage);
   const { attempts, prefs } = data;
   const engine = ENGINES[prefs.mode];
@@ -25,6 +27,7 @@ export function HomeScreen({ onExit, onStart, onCaps, onStats }: Props) {
     () => ({
       median: medianToday(attempts),
       combo: bestCombo(attempts),
+      sprint: bestSprint(attempts),
       streak: dailyStreak(attempts),
       mastery: Object.fromEntries(engine.ranges.map((r) => [r.id, masteryOf(engine.pool(r.id), attempts, capFor(prefs, r.capKey))])),
     }),
@@ -59,6 +62,17 @@ export function HomeScreen({ onExit, onStart, onCaps, onStats }: Props) {
           <StatTile label="Best combo" value={`×${stats.combo}`} />
           <StatTile label="Day streak" value={stats.streak} />
         </div>
+
+        <button type="button" className="mm-sprint" onClick={onSprint}>
+          <span className="mm-sprint__text">
+            <span className="mm-sprint__title serif">One minute · 12×12</span>
+            <span className="muted">As many as you can in 60 seconds</span>
+          </span>
+          <span className="mm-sprint__best">
+            <span className="mm-sprint__num num">{stats.sprint ?? '—'}</span>
+            <span className="muted">Best</span>
+          </span>
+        </button>
 
         <div className="mm-modes" role="radiogroup" aria-label="Mode">
           {MODES.map((m) => (

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useStorage } from '../../../core/storage';
 import { Button, Card, CheckIcon, CrossIcon, Screen, StatTile } from '../../../core/ui';
 import { ENGINES } from '../logic/modes';
+import { bestSprint } from '../logic/sprint';
 import { formatSeconds } from '../logic/stats';
 import { summarizeSession } from '../logic/summary';
 import { storage } from '../storage';
@@ -9,6 +10,8 @@ import { FastWayCard } from './FastWayCard';
 
 interface Props {
   sessionId: string;
+  /** The session was a one-minute sprint: show the score and its record instead of the practice comparisons. */
+  sprint?: boolean;
   onAgain: () => void;
   onHome: () => void;
 }
@@ -20,14 +23,15 @@ function delta(now: number | null, before: number | null): string | undefined {
   return `${d < 0 ? '−' : '+'}${Math.abs(d).toFixed(1)}s vs last`;
 }
 
-export function SummaryScreen({ sessionId, onAgain, onHome }: Props) {
+export function SummaryScreen({ sessionId, sprint, onAgain, onHome }: Props) {
   const { data } = useStorage(storage);
   const s = useMemo(() => summarizeSession(data.attempts, sessionId), [data.attempts, sessionId]);
+  const best = useMemo(() => (sprint ? bestSprint(data.attempts, sessionId) : null), [data.attempts, sessionId, sprint]);
 
   return (
     <Screen
       onBack={onHome}
-      title="Session complete"
+      title={sprint ? 'One minute · 12×12' : 'Session complete'}
       footer={
         <div className="mm-row">
           <Button block variant="secondary" onClick={onHome}>Home</Button>
@@ -36,7 +40,18 @@ export function SummaryScreen({ sessionId, onAgain, onHome }: Props) {
       }
     >
       <div className="mm-summary">
-        {(s.newComboRecord || s.fastestSession) && (
+        {sprint && (
+          <div className="mm-sprint__result">
+            <div className="mm-sprint__big num">{s.correct}</div>
+            <div className="muted">correct in 60 seconds</div>
+            {best !== null && s.correct > best && (
+              <div className="mm-pb">
+                <CheckIcon size={18} /> New record
+              </div>
+            )}
+          </div>
+        )}
+        {!sprint && (s.newComboRecord || s.fastestSession) && (
           <div className="mm-pb">
             <CheckIcon size={18} />
             {s.newComboRecord ? 'New best combo' : 'Fastest session in this range'}
@@ -44,9 +59,13 @@ export function SummaryScreen({ sessionId, onAgain, onHome }: Props) {
           </div>
         )}
         <div className="mm-tiles">
-          <StatTile label="Accuracy" value={`${Math.round(s.accuracy * 100)}%`} hint={`${s.correct} of ${s.total}`} />
-          <StatTile label="Median" value={formatSeconds(s.medianMs)} hint={delta(s.medianMs, s.prevMedianMs)} />
-          <StatTile label="Best combo" value={`×${s.bestCombo}`} hint={`record ×${Math.max(s.recordBefore, s.bestCombo)}`} />
+          <StatTile label="Accuracy" value={s.total ? `${Math.round(s.accuracy * 100)}%` : '—'} hint={`${s.correct} of ${s.total}`} />
+          <StatTile label="Median" value={formatSeconds(s.medianMs)} hint={sprint ? 'per answer' : delta(s.medianMs, s.prevMedianMs)} />
+          {sprint ? (
+            <StatTile label="Record" value={Math.max(best ?? 0, s.correct)} hint={best === null ? 'first sprint' : `was ${best} before`} />
+          ) : (
+            <StatTile label="Best combo" value={`×${s.bestCombo}`} hint={`record ×${Math.max(s.recordBefore, s.bestCombo)}`} />
+          )}
         </div>
 
         {s.missed.length > 0 ? (
@@ -69,7 +88,7 @@ export function SummaryScreen({ sessionId, onAgain, onHome }: Props) {
               ))}
             </div>
           </section>
-        ) : (
+        ) : s.total > 0 && (
           <Card tone="muted" className="mm-perfect">
             <CheckIcon /> No misses this session.
           </Card>
