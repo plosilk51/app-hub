@@ -17,4 +17,6 @@ describe('answer input', () => {
     expect(parseInput('0.')).toBe(0);
   });
   it('caps the length', () => expect(type(Array(12).fill('9'))).toHaveLength(8));
+  it('takes a longer cap for memory numbers', () =>
+    expect(Array(14).fill('7').reduce((s: string, k) => applyKey(s, k as never, 12), '')).toHaveLength(12));
 });

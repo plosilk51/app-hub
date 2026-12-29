@@ -1,5 +1,5 @@
 /** Practice modes. */
-export type Mode = 'mul' | 'pct' | 'div' | 'sq';
+export type Mode = 'mul' | 'pct' | 'div' | 'sq' | 'mem';
 
 /** Percent problem types. */
 export type PctVariant = 'of' | 'what' | 'change' | 'reverse';
@@ -11,6 +11,7 @@ export type PctVariant = 'of' | 'what' | 'change' | 'reverse';
  *  - div: (a·b) ÷ a = b  (a = divisor, b = quotient)
  *  - sq:  a² (b = a)
  *  - pct: see percent.ts (variant says which of the four types)
+ *  - mem: a = the number to remember, b = its digit count (timeMs = typing time, after the wait)
  */
 export interface Attempt {
   mode: Mode;

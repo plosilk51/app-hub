@@ -6,12 +6,18 @@ import { mulPool } from './multiply';
 import { answerIsPercent, fastWayPercent, fmt, PCT_RANGES, pctExpected, pctIsCorrect, pctPool, pctPrompt } from './percent';
 import type { Pool } from './pool';
 import { fastWaySquare, sqPool } from './squares';
+import { MEM_DEFAULT, MEM_LEVELS, MEM_MAX_DIGITS, memPool, memTip } from './memory';
 
 export interface RangeDef {
   id: string;
   label: string;
   /** Key into prefs.caps / DEFAULT_CAPS. */
   capKey: string;
+  /** Short muted note next to the label (e.g. memory timings). */
+  hint?: string;
+  /** Memory modes: show the problem for showMs, hide it for waitMs, then ask. The cap counts from the ask. */
+  showMs?: number;
+  waitMs?: number;
 }
 
 type ProblemLike = Pick<Problem, 'a' | 'b' | 'variant'>;
@@ -28,8 +34,11 @@ export interface ModeEngine {
   isCorrect(p: ProblemLike, value: number): boolean;
   /** Format an answer value for display (adds % where the answer is a percentage). */
   formatAnswer(p: ProblemLike, value: number): string;
-  fastWay(p: ProblemLike): FastWay;
-  keypad: { decimal?: boolean; negative?: boolean };
+  /** The tip shown after a miss. `answer` is what the user typed, when known. */
+  fastWay(p: ProblemLike, answer?: number | null): FastWay;
+  keypad: { decimal?: boolean; negative?: boolean; maxChars?: number };
+  /** The prompt is the answer itself (memory): screens show the answer alone, not "prompt = answer". */
+  answerIsPrompt?: boolean;
 }
 
 const mulRanges: RangeDef[] = MUL_RANGES.map((r) => ({ id: r.id, label: r.label, capKey: r.id }));
@@ -88,20 +97,41 @@ export const ENGINES: Record<Mode, ModeEngine> = {
     fastWay: (p) => fastWaySquare(p.a),
     keypad: {},
   },
+  mem: {
+    mode: 'mem',
+    label: 'Memory',
+    symbol: '#',
+    ranges: MEM_LEVELS.map((l) => ({
+      id: l.id,
+      label: l.label,
+      capKey: 'memory',
+      hint: `${l.showMs / 1000}s look · ${l.waitMs / 1000}s wait`,
+      showMs: l.showMs,
+      waitMs: l.waitMs,
+    })),
+    pool: memPool,
+    prompt: (p) => String(p.a),
+    expected: (p) => p.a,
+    isCorrect: (p, v) => exact(v, p.a),
+    formatAnswer: (_p, v) => String(v),
+    fastWay: (p, answer) => memTip(p.a, answer),
+    keypad: { maxChars: MEM_MAX_DIGITS },
+    answerIsPrompt: true,
+  },
 };
 
 function mulPoolFor(id: string): Pool {
   return mulPool(getRange(id));
 }
 
-export const MODES: Mode[] = ['mul', 'pct', 'div', 'sq'];
+export const MODES: Mode[] = ['mul', 'pct', 'div', 'sq', 'mem'];
 
 export function rangeDef(mode: Mode, rangeId: string): RangeDef {
   const e = ENGINES[mode];
   return e.ranges.find((r) => r.id === rangeId) ?? e.ranges[0]!;
 }
 
-export const DEFAULT_RANGE: Record<Mode, string> = { mul: '10x10', div: '10x10', sq: 'squares', pct: 'pct-mixed' };
+export const DEFAULT_RANGE: Record<Mode, string> = { mul: '10x10', div: '10x10', sq: 'squares', pct: 'pct-mixed', mem: MEM_DEFAULT };
 
 /** Engine-level view of an attempt (for summaries). */
 export const engineFor = (a: Pick<Attempt, 'mode'>) => ENGINES[a.mode];

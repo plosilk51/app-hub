@@ -16,8 +16,8 @@ export const MUL_RANGES: MulRange[] = [
   { id: '99x99', label: '99×99', a: [11, 99], b: [11, 99], capMs: 25000 },
 ];
 
-/** Caps for the other modes (phase 3), keyed like ranges so all caps live in one settings map. */
-export const OTHER_CAPS: Record<string, number> = { squares: 10000, percent: 15000 };
+/** Caps for the other modes (memory: typing time after the wait), keyed like ranges so all caps live in one settings map. */
+export const OTHER_CAPS: Record<string, number> = { squares: 10000, percent: 15000, memory: 10000 };
 
 export const DEFAULT_CAPS: Record<string, number> = {
   ...Object.fromEntries(MUL_RANGES.map((r) => [r.id, r.capMs])),

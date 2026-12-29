@@ -3,6 +3,7 @@ import { useStorage } from '../../../core/storage';
 import { Card, Screen, SegmentedControl, StatTile } from '../../../core/ui';
 import { cellStats, gridSeenShare } from '../logic/heatmap';
 import { ENGINES, MODES } from '../logic/modes';
+import { memStats } from '../logic/modes/memory';
 import { weakKeys } from '../logic/modes/pool';
 import { MUL_RANGES } from '../logic/ranges';
 import { sessionTrend } from '../logic/trend';
@@ -23,6 +24,7 @@ export function StatsScreen({ onBack }: { onBack: () => void }) {
       for (const r of ENGINES[m].ranges) for (const k of weakKeys(ENGINES[m].pool(r.id), attempts, capFor(prefs, r.capKey))) weak.add(`${m}:${k}`);
     return { cells, seen: gridSeenShare(cells), weak: weak.size };
   }, [attempts, prefs]);
+  const mem = useMemo(() => memStats(attempts), [attempts]);
   const trend = useMemo(() => sessionTrend(attempts, 'mul', trendRange), [attempts, trendRange]);
 
   return (
@@ -50,6 +52,22 @@ export function StatsScreen({ onBack }: { onBack: () => void }) {
             <TrendChart points={trend} capMs={capFor(prefs, trendRange)} />
           </Card>
         </section>
+
+        {mem.length > 0 && (
+          <section>
+            <h2 className="mm-h2">Number memory</h2>
+            <Card padded={false}>
+              {mem.map((m) => (
+                <div key={m.level.id} className="mm-memrow">
+                  <span className="mm-memrow__label num">{m.level.label}</span>
+                  <span className="mm-memrow__val num">{Math.round((m.recentAccuracy ?? 0) * 100)}%<small>last {Math.min(20, m.answers)}</small></span>
+                  <span className="mm-memrow__val num">×{m.bestRun}<small>best run</small></span>
+                  <span className="mm-memrow__val num">{m.answers}<small>answers</small></span>
+                </div>
+              ))}
+            </Card>
+          </section>
+        )}
       </div>
     </Screen>
   );

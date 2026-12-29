@@ -17,15 +17,19 @@ export interface MMData {
   prefs: MMPrefs;
 }
 
-export const DEFAULT_RANGE_BY_MODE: Record<Mode, string> = { mul: '10x10', div: '10x10', sq: 'squares', pct: 'pct-mixed' };
+export const DEFAULT_RANGE_BY_MODE: Record<Mode, string> = { mul: '10x10', div: '10x10', sq: 'squares', pct: 'pct-mixed', mem: 'mem-5' };
+/** Before v3 (no memory mode). Frozen: the v1 → v2 step must produce exactly what v2 stored. */
+const V2_RANGE_BY_MODE = { mul: '10x10', div: '10x10', sq: 'squares', pct: 'pct-mixed' };
 
 /**
  * schemaVersion history:
  *  1 → { attempts, prefs: { mode, rangeId, timed, caps } }
  *  2 → prefs.rangeId replaced by prefs.rangeByMode (one selected range per mode). Attempts unchanged
  *      (percent attempts add an optional `variant`).
+ *  3 → Number memory mode: prefs.rangeByMode gains `mem` (default 'mem-5'). Attempts unchanged
+ *      (memory attempts use mode 'mem', a = the number, b = its digit count).
  */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export function migrateMM(oldData: unknown, fromVersion: number): MMData {
   let d = oldData as Record<string, unknown>;
@@ -34,8 +38,13 @@ export function migrateMM(oldData: unknown, fromVersion: number): MMData {
     const { rangeId, ...rest } = prefs;
     d = {
       ...d,
-      prefs: { ...rest, rangeByMode: { ...DEFAULT_RANGE_BY_MODE, mul: typeof rangeId === 'string' ? rangeId : DEFAULT_RANGE_BY_MODE.mul } },
+      prefs: { ...rest, rangeByMode: { ...V2_RANGE_BY_MODE, mul: typeof rangeId === 'string' ? rangeId : V2_RANGE_BY_MODE.mul } },
     };
+  }
+  if (fromVersion < 3) {
+    const prefs = (d.prefs ?? {}) as Record<string, unknown>;
+    const rangeByMode = (prefs.rangeByMode ?? {}) as Record<string, string>;
+    d = { ...d, prefs: { ...prefs, rangeByMode: { ...DEFAULT_RANGE_BY_MODE, ...rangeByMode } } };
   }
   return d as unknown as MMData;
 }
