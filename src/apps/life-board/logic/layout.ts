@@ -69,6 +69,20 @@ export function edgePath(a: Rect, b: Rect): string {
   return `M${r1(c.x1)} ${r1(c.y1)}C${r1(c.c1x)} ${r1(c.c1y)} ${r1(c.c2x)} ${r1(c.c2y)} ${r1(c.x2)} ${r1(c.y2)}`;
 }
 
+/** The point at `t` (0 = start, 1 = end) along the line from `a` to `b`. */
+export function edgePointAt(a: Rect, b: Rect, t: number): Point {
+  const c = edgeCurve(a, b);
+  const u = 1 - t;
+  const w = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t] as const;
+  return {
+    x: w[0] * c.x1 + w[1] * c.c1x + w[2] * c.c2x + w[3] * c.x2,
+    y: w[0] * c.y1 + w[1] * c.c1y + w[2] * c.c2y + w[3] * c.y2,
+  };
+}
+
+/** The point halfway along the line from `a` to `b`. */
+export const edgeMidpoint = (a: Rect, b: Rect): Point => edgePointAt(a, b, 0.5);
+
 /** Where the n-th new child goes: about 60px under the parent, spread sideways three per row. */
 export function childPosition(parent: Rect, siblingIndex: number): Point {
   return {

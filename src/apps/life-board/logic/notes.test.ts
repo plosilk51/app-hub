@@ -25,7 +25,7 @@ describe('notes', () => {
 
   it('finds items by title on the same page, ignoring case', () => {
     const mk = (id: string, title: string, pageId: string): Item => ({
-      id, pageId, title, kind: 'task', color: 'none', x: 0, y: 0, done: false, notes: '', createdAt: '',
+      id, pageId, title, kind: 'task', color: 'none', x: 0, y: 0, done: false, notes: '', color2: null, list: [], choice: false, chosen: null, createdAt: '',
     });
     const items = { a: mk('a', 'Prep Meals', 'p1'), b: mk('b', 'Other', 'p2') };
     expect(findByTitle(items, 'p1', 'prep meals')?.id).toBe('a');

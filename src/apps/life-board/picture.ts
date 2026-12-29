@@ -1,4 +1,5 @@
-import { buildGraph, isDone, progress } from './logic/graph';
+import { buildGraph, setAside } from './logic/graph';
+import { edgeKindFor, statsFor } from './logic/snapshotStats';
 import { drawPicture, layoutBoxes, pictureSize } from './logic/snapshot';
 import type { LifeBoardData } from './types';
 
@@ -8,7 +9,9 @@ const MAX_SIDE = 2400;
 export function renderPagePictures(d: LifeBoardData): string[] {
   if (typeof document === 'undefined') return [];
   const g = buildGraph(d.edges, d.items);
-  const stats = (id: string) => ({ ...progress(g, d.items, id), isDone: isDone(g, d.items, id) });
+  const aside = setAside(g, d.items);
+  const stats = (id: string) => statsFor(g, d.items, aside, id);
+  const edgeKind = edgeKindFor(g, d.items);
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
   if (!ctx || typeof ctx.roundRect !== 'function') return [];
@@ -26,7 +29,7 @@ export function renderPagePictures(d: LifeBoardData): string[] {
     canvas.width = w;
     canvas.height = h;
     const edges = d.edges.filter((e) => d.items[e.from]?.pageId === page.id && d.items[e.to]?.pageId === page.id);
-    drawPicture(ctx, boxes, edges, stats, scale);
+    drawPicture(ctx, boxes, edges, stats, scale, edgeKind);
     return canvas.toDataURL('image/png').replace(/^data:image\/png;base64,/, '');
   });
 }

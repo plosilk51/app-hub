@@ -9,7 +9,7 @@ export function sampleData(): LifeBoardData {
   let pageId = 'p1';
   const mk = (title: string, kind: Item['kind'], x: number, y: number, o: Partial<Item> = {}) => {
     const id = `s${++n}`;
-    items[id] = { id, pageId, title, kind, color: 'none', x, y, done: false, notes: '', createdAt: now, ...o };
+    items[id] = { id, pageId, title, kind, color: 'none', color2: null, x, y, done: false, notes: '', list: [], choice: false, chosen: null, createdAt: now, ...o };
     return id;
   };
   const link = (from: string, ...to: string[]) => to.forEach((t) => edges.push({ from, to: t }));
@@ -27,6 +27,7 @@ export function sampleData(): LifeBoardData {
   const gym = mk('Find a gym near work', 'task', 335, 315);
   const prep = mk('Prep meals', 'step', 175, 420, {
     color: 'ochre',
+    color2: 'sage',
     notes: 'Sunday afternoon, cook for 4 days. Also keeps the kitchen calmer during the week.',
   });
   const list = mk('Make a shopping list', 'task', 335, 430, { done: true });

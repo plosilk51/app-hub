@@ -1,4 +1,5 @@
 import { sampleData } from '../sample';
+import { addChild, addListEntry, pickOption, setChoice, toggleListEntry } from './board';
 import { boardToMarkdown } from './export';
 
 describe('boardToMarkdown', () => {
@@ -13,7 +14,7 @@ describe('boardToMarkdown', () => {
 
   it('writes a shared item in full once and points to it elsewhere', () => {
     const md = boardToMarkdown(sampleData());
-    expect(md).toContain('    - Box: Prep meals (Ochre: Food; 1 of 1 done; also under: Calm in the house)');
+    expect(md).toContain('    - Box: Prep meals (Ochre: Food + Sage: Home; 1 of 1 done; also under: Calm in the house)');
     expect(md).toContain('  - Box: Prep meals (written out above, under Eat better)');
     expect(md.split('### Layout')[0]!.match(/Make a shopping list/g)).toHaveLength(1);
   });
@@ -31,5 +32,21 @@ describe('boardToMarkdown', () => {
     const d = sampleData();
     d.pages.push({ id: 'p3', name: 'Empty', legend: {} });
     expect(boardToMarkdown(d)).toContain('## Empty\n0 goals · 0 of 0 things done\n\n(empty page)');
+  });
+
+  it('writes list rows, either/or picks and set-aside options', () => {
+    let d = sampleData();
+    const id = (t: string) => Object.values(d.items).find((i) => i.title === t)!.id;
+    d = addChild(d, id('Workout'), 'list', 'Gym bag', undefined, 'bag');
+    d = addListEntry(d, 'bag', 'Towel', 'r1');
+    d = toggleListEntry(addListEntry(d, 'bag', 'Shoes', 'r2'), 'bag', 'r2');
+    d = pickOption(setChoice(d, id('Workout'), true), id('Workout'), 'bag');
+    const md = boardToMarkdown(d);
+    expect(md).toContain('- Box: Workout (Clay: Body; either/or, picked: Gym bag; 1 of 2 done)');
+    expect(md).toContain('    - [ ] Towel');
+    expect(md).toContain('    - [x] Shoes');
+    expect(md).toContain('- [x] Plan: how many a week (not picked)');
+    expect(md).toContain('Workout → Gym bag (either/or option)');
+    expect(md).toContain('Workout → Find a gym near work (either/or option, not picked)');
   });
 });

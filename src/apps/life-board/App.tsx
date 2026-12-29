@@ -6,7 +6,7 @@ import { Board, type BoardHandle } from './Board';
 import { ChevronDownIcon, MoonIcon } from './icons';
 import { ItemSheet } from './ItemSheet';
 import { LegendSheet } from './LegendSheet';
-import { addItem, addPage, currentPage, newId, setCurrentPage, setTheme, updateItem } from './logic/board';
+import { addItem, addPage, currentPage, insertNewBetween, newId, setCurrentPage, setTheme, toggleListEntry, updateItem } from './logic/board';
 import { buildGraph, pageSummary, summaryText } from './logic/graph';
 import type { Point } from './logic/layout';
 import { PagesSheet } from './PagesSheet';
@@ -68,6 +68,18 @@ export default function LifeBoardApp() {
     (id: string) => void update((d) => (d.items[id] ? updateItem(d, id, { done: !d.items[id].done }) : d)),
     [update],
   );
+  const toggleRow = useCallback((id: string, rowId: string) => void update((d) => toggleListEntry(d, id, rowId)), [update]);
+  const insert = useCallback(
+    (from: string, to: string) => {
+      const id = newId('i');
+      void update((d) => {
+        const kind = d.items[to]?.kind === 'task' ? 'task' : 'step';
+        const sizes = { from: board.current?.sizeOf(from), to: board.current?.sizeOf(to) };
+        return insertNewBetween(d, from, to, kind, kind === 'task' ? 'New task' : 'New box', sizes, id);
+      }).then(() => openItem(id, true));
+    },
+    [update, openItem],
+  );
   const move = useCallback((id: string, x: number, y: number) => update((d) => updateItem(d, id, { x, y })), [update]);
   const addGoal = useCallback(
     (at: Point) => {
@@ -126,6 +138,8 @@ export default function LifeBoardApp() {
         legend={page.legend}
         onOpen={openItem}
         onToggle={toggle}
+        onToggleRow={toggleRow}
+        onInsert={insert}
         onMove={move}
         onBackground={closeSheet}
         onAddGoal={addGoal}

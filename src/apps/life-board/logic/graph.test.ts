@@ -25,6 +25,10 @@ const item = (id: string, done = false, pageId = 'p'): Item => ({
   y: 0,
   done,
   notes: '',
+  color2: null,
+  list: [],
+  choice: false,
+  chosen: null,
   createdAt: '2026-01-01T00:00:00.000Z',
 });
 const items = (...list: Item[]) => Object.fromEntries(list.map((i) => [i.id, i]));

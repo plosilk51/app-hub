@@ -14,8 +14,9 @@ import {
 import { Edges } from './Edges';
 import { FitIcon, PlusIcon } from './icons';
 import { ItemView, type ItemStats } from './ItemView';
-import { children, isDone, parents, progress, type Graph } from './logic/graph';
-import { clampZoom, fitView, focusView, toWorld, zoomAt, type Point, type Rect, type Size, type View } from './logic/layout';
+import { children, parents, setAside, type Graph } from './logic/graph';
+import { edgeKindFor, statsFor } from './logic/snapshotStats';
+import { clampZoom, edgePointAt, fitView, focusView, toWorld, zoomAt, type Point, type Rect, type Size, type View } from './logic/layout';
 import { COLORS, type Edge, type Item, type Page } from './types';
 
 export interface BoardHandle {
@@ -41,6 +42,10 @@ interface Props {
   legend: Page['legend'];
   onOpen: (id: string) => void;
   onToggle: (id: string) => void;
+  /** Tick or untick one checklist row of a List. */
+  onToggleRow: (id: string, rowId: string) => void;
+  /** The + in the middle of a line was tapped: put a new item there. */
+  onInsert: (from: string, to: string) => void;
   onMove: (id: string, x: number, y: number) => Promise<unknown>;
   onBackground: () => void;
   onAddGoal: (at: Point) => void;
@@ -48,6 +53,8 @@ interface Props {
 }
 
 const TAP_SLOP = 7;
+/** Where along a line its + may sit, best first. */
+const INSERT_AT = [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.12, 0.88];
 const GLIDE_MS = 350;
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -172,14 +179,37 @@ export function Board(props: Props) {
     [allItems, sizes, drag],
   );
 
+  const aside = useMemo(() => setAside(graph, allItems), [graph, allItems]);
   const stats = useMemo(() => {
     const m = new Map<string, ItemStats>();
-    for (const it of items) {
-      const p = progress(graph, allItems, it.id);
-      m.set(it.id, { ...p, isDone: isDone(graph, allItems, it.id) });
-    }
+    for (const it of items) m.set(it.id, statsFor(graph, allItems, aside, it.id));
     return m;
-  }, [items, graph, allItems]);
+  }, [items, graph, allItems, aside]);
+  const edgeKind = useMemo(() => edgeKindFor(graph, allItems), [graph, allItems]);
+
+  // A + in the middle of each line of the selected item, to put a new item in between.
+  const inserts = useMemo(() => {
+    if (!selectedId) return [];
+    const out: { from: string; to: string; x: number; y: number }[] = [];
+    for (const e of edges) {
+      if (e.from !== selectedId && e.to !== selectedId) continue;
+      const a = rectOf(e.from);
+      const b = rectOf(e.to);
+      if (!a || !b) continue;
+      // The middle of the line, or the nearest free spot along it: never on an item or on another +.
+      // First look for a spot clear of every item; failing that, one that may overlap an item's edge.
+      const free = (pad: number) => (m: Point) =>
+        !out.some((o) => Math.hypot(o.x - m.x, o.y - m.y) < 30) &&
+        !items.some((it) => {
+          const r = rectOf(it.id);
+          return r && m.x > r.x - pad && m.x < r.x + r.w + pad && m.y > r.y - pad && m.y < r.y + r.h + pad;
+        });
+      const spots = INSERT_AT.map((t) => edgePointAt(a, b, t));
+      const m = spots.find(free(12)) ?? spots.find(free(-8));
+      if (m) out.push({ from: e.from, to: e.to, x: m.x, y: m.y });
+    }
+    return out;
+  }, [selectedId, edges, items, rectOf]);
 
   const related = useMemo(
     () => (selectedId ? new Set([selectedId, ...parents(graph, selectedId), ...children(graph, selectedId)]) : null),
@@ -323,13 +353,20 @@ export function Board(props: Props) {
   };
 
   const tap = (target: Element | null) => {
+    const ins = target?.closest<HTMLElement>('[data-lb-ins]');
+    if (ins) {
+      cb.current.onInsert(ins.dataset.lbFrom ?? '', ins.dataset.lbTo ?? '');
+      return;
+    }
     const node = target?.closest<HTMLElement>('[data-lb-id]');
     const id = node?.dataset.lbId;
     if (!id) {
       cb.current.onBackground();
       return;
     }
-    if (target?.closest('[data-lb-act="check"]')) cb.current.onToggle(id);
+    const row = target?.closest<HTMLElement>('[data-lb-act="row"]');
+    if (row?.dataset.lbRow) cb.current.onToggleRow(id, row.dataset.lbRow);
+    else if (target?.closest('[data-lb-act="check"]')) cb.current.onToggle(id);
     else cb.current.onOpen(id);
   };
 
@@ -362,8 +399,15 @@ export function Board(props: Props) {
   const onClick = (e: ReactMouseEvent<HTMLDivElement>) => {
     if (e.detail !== 0) return;
     const t = e.target as Element;
+    const ins = t.closest<HTMLElement>('[data-lb-ins]');
+    if (ins) {
+      cb.current.onInsert(ins.dataset.lbFrom ?? '', ins.dataset.lbTo ?? '');
+      return;
+    }
     const id = t.closest<HTMLElement>('[data-lb-id]')?.dataset.lbId;
-    if (id && t.closest('[data-lb-act="check"]')) cb.current.onToggle(id);
+    const row = t.closest<HTMLElement>('[data-lb-act="row"]');
+    if (id && row?.dataset.lbRow) cb.current.onToggleRow(id, row.dataset.lbRow);
+    else if (id && t.closest('[data-lb-act="check"]')) cb.current.onToggle(id);
   };
 
   // Wheel / trackpad zoom (needs a non-passive listener to stop page zoom).
@@ -406,7 +450,7 @@ export function Board(props: Props) {
       onClick={onClick}
     >
       <div ref={worldRef} className="lb-world">
-        <Edges edges={edges} rectOf={rectOf} selectedId={selectedId} related={related} />
+        <Edges edges={edges} rectOf={rectOf} selectedId={selectedId} related={related} kindOf={edgeKind} />
         {items.map((it) => {
           const d = drag && drag.id === it.id ? drag : null;
           return (
@@ -423,6 +467,21 @@ export function Board(props: Props) {
             />
           );
         })}
+        {!drag &&
+          inserts.map((m) => (
+            <button
+              key={`${m.from}>${m.to}`}
+              type="button"
+              className="lb-ins"
+              data-lb-ins=""
+              data-lb-from={m.from}
+              data-lb-to={m.to}
+              aria-label={`Add something between ${allItems[m.from]?.title} and ${allItems[m.to]?.title}`}
+              style={{ transform: `translate(${m.x}px, ${m.y}px)` }}
+            >
+              <PlusIcon size={16} strokeWidth={2.6} />
+            </button>
+          ))}
       </div>
 
       <div className="lb-strip" aria-label="Colour meanings" role="group">
